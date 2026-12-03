@@ -81,3 +81,38 @@
     padding: 25px 16px;
   }
 }
+.field-error {
+  display: block;
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.input-error {
+  border-color: #dc2626 !important;
+}
+
+.password-wrapper {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.password-wrapper input {
+  flex: 1;
+}
+
+.toggle-password {
+  width: auto !important;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.status-message.error {
+  color: #dc2626;
+}
+
+.status-message.success {
+  color: #16a34a;
+}
