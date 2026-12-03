@@ -4,6 +4,33 @@ import './App.css';
 
 const API_URL = 'http://localhost:3000/api/auth';
 
+const foodBundles = [
+  {
+    id: 1,
+    title: 'Bakery Surprise Bundle',
+    description: 'Fresh bread, croissants, and pastries.',
+    originalPrice: 150,
+    price: 75,
+    quantity: 5
+  },
+  {
+    id: 2,
+    title: 'Fresh Market Box',
+    description: 'A selection of fresh fruits and vegetables.',
+    originalPrice: 200,
+    price: 100,
+    quantity: 3
+  },
+  {
+    id: 3,
+    title: 'Cafe Delight Bundle',
+    description: 'Sandwiches, snacks, and baked treats.',
+    originalPrice: 180,
+    price: 90,
+    quantity: 4
+  }
+];
+
 function App() {
   const [mode, setMode] = useState('register');
   const [formData, setFormData] = useState({
@@ -79,7 +106,6 @@ function App() {
           </p>
 
           <div className="steps-container">
-
             <div className="step">
               <h3>1. Discover</h3>
               <p>
@@ -103,7 +129,39 @@ function App() {
                 savings, and help reduce food waste.
               </p>
             </div>
+          </div>
+        </section>
 
+        {/* Food Bundles Section */}
+        <section className="food-bundles">
+          <h2>Available Food Bundles</h2>
+
+          <p className="bundles-intro">
+            Discover great food deals and help reduce food waste.
+          </p>
+
+          <div className="bundles-container">
+            {foodBundles.map((bundle) => (
+              <article className="food-card" key={bundle.id}>
+                <h3>{bundle.title}</h3>
+
+                <p>{bundle.description}</p>
+
+                <div className="food-prices">
+                  <span className="original-price">
+                    EGP {bundle.originalPrice}
+                  </span>
+
+                  <strong className="discounted-price">
+                    EGP {bundle.price}
+                  </strong>
+                </div>
+
+                <p className="food-quantity">
+                  Available quantity: {bundle.quantity}
+                </p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -121,7 +179,6 @@ function App() {
         ) : (
           <>
             <div className="auth-tabs">
-
               <button
                 type="button"
                 className={mode === 'register' ? 'active' : ''}
@@ -143,11 +200,9 @@ function App() {
               >
                 Login
               </button>
-
             </div>
 
             <form onSubmit={handleSubmit}>
-
               {mode === 'register' && (
                 <label>
                   Full Name
@@ -197,7 +252,6 @@ function App() {
                     ? 'Create Account'
                     : 'Login'}
               </button>
-
             </form>
 
             {message && (
@@ -208,7 +262,6 @@ function App() {
 
         {/* Partner With Nema Section */}
         <section className="partner-section">
-
           <h3>Partner With Nema</h3>
 
           <p>
@@ -217,7 +270,6 @@ function App() {
             attract new local customers, reduce food waste, and earn extra
             revenue from food that would otherwise go to waste.
           </p>
-
         </section>
 
         <p className="footer-text">
