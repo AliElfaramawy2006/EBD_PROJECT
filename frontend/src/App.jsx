@@ -155,6 +155,16 @@ function App() {
           </>
         )}
 
+        <section className="partner-section">
+          <h3>Partner With Nema</h3>
+          <p>
+            Are you a bakery, cafe, or supermarket with daily surplus food?
+            Join Nema as a partner business to list unsold meals and groceries,
+            attract new local customers, reduce food waste, and earn extra
+            revenue from food that would otherwise go to waste.
+          </p>
+        </section>
+
         <p className="footer-text">
           Good food deserves a second chance.
         </p>
