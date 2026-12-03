@@ -15,16 +15,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 30px 16px;
+  padding: 40px 16px;
   background: linear-gradient(135deg, #e8f3e8, #f8faf6);
 }
 
 .auth-card {
   width: 100%;
-  max-width: 480px;
-  padding: 40px;
+  max-width: 820px;
+  padding: 42px;
   background: white;
-  border-radius: 18px;
+  border-radius: 22px;
   box-shadow: 0 12px 40px rgba(30, 70, 40, 0.10);
   text-align: center;
 }
@@ -32,23 +32,88 @@ body {
 #project-name {
   margin: 0 0 10px;
   color: #287a45;
-  font-size: 52px;
+  font-size: 58px;
   font-weight: 800;
   letter-spacing: -2px;
 }
 
 .auth-card h2 {
   margin: 0 0 14px;
-  font-size: 19px;
+  font-size: 21px;
   color: #344b38;
 }
 
 .intro {
-  margin: 0 0 28px;
+  max-width: 600px;
+  margin: 0 auto 38px;
+  color: #718074;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* How Nema Works */
+
+.how-it-works {
+  margin: 35px 0 42px;
+  padding: 30px 22px;
+  background: #f5f9f4;
+  border-radius: 18px;
+}
+
+.how-it-works h2 {
+  margin: 0 0 10px;
+  color: #287a45;
+  font-size: 27px;
+}
+
+.how-it-works > p {
+  margin: 0 auto 28px;
+  color: #718074;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.steps-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.step {
+  padding: 24px 16px;
+  background: white;
+  border: 1px solid #e2ede2;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(30, 70, 40, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.step:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 22px rgba(30, 70, 40, 0.10);
+}
+
+.step h3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #e8f3e8;
+  color: #287a45;
+  font-size: 17px;
+}
+
+.step p {
+  margin: 0;
   color: #718074;
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* Login and Registration */
 
 .auth-tabs {
   display: flex;
@@ -81,6 +146,8 @@ body {
   flex-direction: column;
   gap: 17px;
   text-align: left;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 .auth-card label {
@@ -156,15 +223,62 @@ body {
   font-size: 15px;
 }
 
+/* Partner Section */
+
+.partner-section {
+  margin-top: 38px;
+  padding: 26px 20px;
+  background: #f5f9f4;
+  border-radius: 15px;
+}
+
+.partner-section h3 {
+  margin: 0 0 12px;
+  color: #287a45;
+  font-size: 23px;
+}
+
+.partner-section p {
+  margin: 0;
+  color: #718074;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
 .footer-text {
   margin: 28px 0 0;
   color: #8b998d;
   font-size: 13px;
 }
 
-@media (max-width: 500px) {
+/* Responsive Design */
+
+@media (max-width: 700px) {
   .auth-card {
-    padding: 28px 20px;
+    padding: 30px 22px;
+  }
+
+  .steps-container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .step {
+    padding: 20px 16px;
+  }
+
+  .how-it-works {
+    padding: 25px 16px;
+  }
+}
+
+@media (max-width: 500px) {
+  .auth-page {
+    padding: 20px 12px;
+  }
+
+  .auth-card {
+    padding: 26px 18px;
   }
 
   #project-name {
@@ -173,5 +287,13 @@ body {
 
   .auth-card h2 {
     font-size: 17px;
+  }
+
+  .how-it-works h2 {
+    font-size: 23px;
+  }
+
+  .partner-section h3 {
+    font-size: 20px;
   }
 }

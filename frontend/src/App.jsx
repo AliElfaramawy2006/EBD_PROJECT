@@ -60,7 +60,9 @@ function App() {
   return (
     <main className="auth-page">
       <section className="auth-card">
+
         <h1 id="project-name">Nema</h1>
+
         <h2>Rescue Food. Save Money. Reduce Waste.</h2>
 
         <p className="intro">
@@ -68,10 +70,50 @@ function App() {
           and supermarkets at discounted prices.
         </p>
 
+        {/* How Nema Works Section */}
+        <section className="how-it-works">
+          <h2>How Nema Works</h2>
+
+          <p>
+            Saving food has never been easier. Just three simple steps!
+          </p>
+
+          <div className="steps-container">
+
+            <div className="step">
+              <h3>1. Discover</h3>
+              <p>
+                Explore nearby bakeries, cafes, and supermarkets
+                offering surplus food at discounted prices.
+              </p>
+            </div>
+
+            <div className="step">
+              <h3>2. Reserve</h3>
+              <p>
+                Choose your favorite food bundle and reserve it
+                easily through Nema.
+              </p>
+            </div>
+
+            <div className="step">
+              <h3>3. Pick Up</h3>
+              <p>
+                Visit the store, collect your food, enjoy your
+                savings, and help reduce food waste.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Authentication Section */}
         {user ? (
           <div className="welcome-section">
             <h3>Welcome, {user.name}!</h3>
+
             <p>You are successfully logged in to Nema.</p>
+
             <button type="button" onClick={handleLogout}>
               Log Out
             </button>
@@ -79,6 +121,7 @@ function App() {
         ) : (
           <>
             <div className="auth-tabs">
+
               <button
                 type="button"
                 className={mode === 'register' ? 'active' : ''}
@@ -100,12 +143,15 @@ function App() {
               >
                 Login
               </button>
+
             </div>
 
             <form onSubmit={handleSubmit}>
+
               {mode === 'register' && (
                 <label>
                   Full Name
+
                   <input
                     type="text"
                     name="name"
@@ -119,6 +165,7 @@ function App() {
 
               <label>
                 Email Address
+
                 <input
                   type="email"
                   name="email"
@@ -131,6 +178,7 @@ function App() {
 
               <label>
                 Password
+
                 <input
                   type="password"
                   name="password"
@@ -149,25 +197,33 @@ function App() {
                     ? 'Create Account'
                     : 'Login'}
               </button>
+
             </form>
 
-            {message && <p className="status-message">{message}</p>}
+            {message && (
+              <p className="status-message">{message}</p>
+            )}
           </>
         )}
 
+        {/* Partner With Nema Section */}
         <section className="partner-section">
+
           <h3>Partner With Nema</h3>
+
           <p>
             Are you a bakery, cafe, or supermarket with daily surplus food?
             Join Nema as a partner business to list unsold meals and groceries,
             attract new local customers, reduce food waste, and earn extra
             revenue from food that would otherwise go to waste.
           </p>
+
         </section>
 
         <p className="footer-text">
           Good food deserves a second chance.
         </p>
+
       </section>
     </main>
   );
