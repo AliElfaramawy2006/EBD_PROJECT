@@ -1,13 +1,164 @@
+
+import { useState } from 'react';
 import './App.css';
+
+const API_URL = 'http://localhost:3000/api/auth';
+
 function App() {
+  const [mode, setMode] = useState('register');
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: ''
+  });
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+
+  const handleChange = (event) => {
+    setFormData({
+      ...formData,
+      [event.target.name]: event.target.value
+    });
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setMessage('');
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/${mode}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Something went wrong');
+      }
+
+      setUser(data.user);
+      setMessage(data.message || 'Success!');
+      setFormData({ name: '', email: '', password: '' });
+    } catch (error) {
+      setMessage(error.message || 'Could not connect to the server.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setMessage('You have logged out successfully.');
+  };
+
   return (
-    <main>
-      <h1 id="project-name">Nema</h1>
-      <h2>Rescue Food. Save Money. Reduce Waste.</h2>
-      <p>
-        Discover surplus food bundles from nearby bakeries, cafes,
-        and supermarkets at discounted prices.
-      </p>
+    <main className="auth-page">
+      <section className="auth-card">
+        <h1 id="project-name">Nema</h1>
+        <h2>Rescue Food. Save Money. Reduce Waste.</h2>
+
+        <p className="intro">
+          Discover surplus food bundles from nearby bakeries, cafes,
+          and supermarkets at discounted prices.
+        </p>
+
+        {user ? (
+          <div className="welcome-section">
+            <h3>Welcome, {user.name}!</h3>
+            <p>You are successfully logged in to Nema.</p>
+            <button type="button" onClick={handleLogout}>
+              Log Out
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={mode === 'register' ? 'active' : ''}
+                onClick={() => {
+                  setMode('register');
+                  setMessage('');
+                }}
+              >
+                Register
+              </button>
+
+              <button
+                type="button"
+                className={mode === 'login' ? 'active' : ''}
+                onClick={() => {
+                  setMode('login');
+                  setMessage('');
+                }}
+              >
+                Login
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              {mode === 'register' && (
+                <label>
+                  Full Name
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+              )}
+
+              <label>
+                Email Address
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
+              </label>
+
+              <label>
+                Password
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="At least 8 characters"
+                  value={formData.password}
+                  onChange={handleChange}
+                  minLength={8}
+                  required
+                />
+              </label>
+
+              <button type="submit" disabled={loading}>
+                {loading
+                  ? 'Please wait...'
+                  : mode === 'register'
+                    ? 'Create Account'
+                    : 'Login'}
+              </button>
+            </form>
+
+            {message && <p className="status-message">{message}</p>}
+          </>
+        )}
+
+        <p className="footer-text">
+          Good food deserves a second chance.
+        </p>
+      </section>
     </main>
   );
 }
