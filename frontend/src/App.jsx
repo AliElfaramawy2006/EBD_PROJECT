@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import './App.css';
 
@@ -25,6 +26,7 @@ function App() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email address is required.';
     } else if (!emailRegex.test(formData.email.trim())) {
@@ -43,6 +45,7 @@ function App() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+
     setFormData({
       ...formData,
       [name]: value
@@ -159,7 +162,9 @@ function App() {
                     onChange={handleChange}
                     className={errors.name ? 'input-error' : ''}
                   />
-                  {errors.name && <span className="field-error">{errors.name}</span>}
+                  {errors.name && (
+                    <span className="field-error">{errors.name}</span>
+                  )}
                 </label>
               )}
 
@@ -173,7 +178,9 @@ function App() {
                   onChange={handleChange}
                   className={errors.email ? 'input-error' : ''}
                 />
-                {errors.email && <span className="field-error">{errors.email}</span>}
+                {errors.email && (
+                  <span className="field-error">{errors.email}</span>
+                )}
               </label>
 
               <label>
@@ -195,7 +202,9 @@ function App() {
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
-                {errors.password && <span className="field-error">{errors.password}</span>}
+                {errors.password && (
+                  <span className="field-error">{errors.password}</span>
+                )}
               </label>
 
               <button type="submit" disabled={loading}>
@@ -208,10 +217,51 @@ function App() {
             </form>
 
             {message && (
-              <p className={`status-message ${messageType}`}>{message}</p>
+              <p className={`status-message ${messageType}`}>
+                {message}
+              </p>
             )}
           </>
         )}
+
+        <section className="how-nema-works">
+          <div className="how-nema-heading">
+            <h2>How Nema Works</h2>
+            <p>
+              Saving food and money has never been easier.
+              Follow three simple steps to enjoy great food at lower prices.
+            </p>
+          </div>
+
+          <div className="how-nema-steps">
+            <div className="how-nema-card">
+              <div className="how-nema-number">01</div>
+              <h3>Discover Discounted Food</h3>
+              <p>
+                Explore delicious surplus food bundles from nearby
+                bakeries, cafes, and supermarkets at discounted prices.
+              </p>
+            </div>
+
+            <div className="how-nema-card">
+              <div className="how-nema-number">02</div>
+              <h3>Reserve Your Food</h3>
+              <p>
+                Choose your favorite food bundle and reserve it
+                easily before it sells out.
+              </p>
+            </div>
+
+            <div className="how-nema-card">
+              <div className="how-nema-number">03</div>
+              <h3>Pick It Up</h3>
+              <p>
+                Visit the business at the selected pickup time
+                and collect your reserved food.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <section className="partner-section">
           <h3>Partner With Nema</h3>

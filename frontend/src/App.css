@@ -116,3 +116,74 @@
 .status-message.success {
   color: #16a34a;
 }
+
+/* HOW NEMA WORKS SECTION */
+
+.how-nema-works {
+  padding: 70px 8%;
+  background-color: #f7f9f4;
+  text-align: center;
+}
+
+.how-nema-heading h2 {
+  font-size: 36px;
+  color: #254b35;
+  margin-bottom: 15px;
+}
+
+.how-nema-heading p {
+  font-size: 16px;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.how-nema-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.how-nema-card {
+  background: white;
+  padding: 35px 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease;
+}
+
+.how-nema-card:hover {
+  transform: translateY(-6px);
+}
+
+.how-nema-number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #6b9b65;
+  margin-bottom: 18px;
+}
+
+.how-nema-card h3 {
+  font-size: 20px;
+  color: #254b35;
+  margin-bottom: 12px;
+}
+
+.how-nema-card p {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .how-nema-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .how-nema-heading h2 {
+    font-size: 28px;
+  }
+}
