@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
+const reservationRoutes = require('./routes/reservationRoutes');
 require('dotenv').config();
 
 const connectDB = require('./db');
@@ -12,9 +13,11 @@ app.use(cors());
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/reservations', reservationRoutes);
 
 console.log('Mounted auth routes:', authRoutes.stack.map(r => r.route?.path));
 console.log('Mounted profile routes:', profileRoutes.stack.map(r => r.route?.path));
+console.log('Mounted reservation routes:', reservationRoutes.stack.map(r => r.route?.path));
 
 // Health check route
 app.get('/api/health', (req, res) => {
@@ -36,10 +39,5 @@ const startServer = async () => {
     process.exit(1);
   }
 };
-const foodListingRoutes = require('./routes/foodListingRoutes');
-app.use('/api/food-listings', (req, res, next) => {
-  console.log('FOOD REQUEST RECEIVED:', req.method, req.originalUrl);
-  next();
-}, foodListingRoutes);
-console.log('Food listing routes mounted successfully');
+
 startServer();
