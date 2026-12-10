@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import './App.css';
+import ProfilePage from './ProfilePage';
 
 const API_URL = 'http://localhost:3000/api/auth';
 
@@ -17,6 +18,8 @@ function App() {
   const [messageType, setMessageType] = useState('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token') || '');
+  const [currentPage, setCurrentPage] = useState('home');
 
   const validateForm = () => {
     const newErrors = {};
@@ -93,6 +96,10 @@ function App() {
       }
 
       setUser(data.user);
+      if (data.token) {
+        setToken(data.token);
+        localStorage.setItem('token', data.token);
+      }
       setMessage(data.message || 'Success!');
       setMessageType('success');
       setFormData({ name: '', email: '', password: '' });
@@ -107,6 +114,9 @@ function App() {
 
   const handleLogout = () => {
     setUser(null);
+    setToken('');
+    localStorage.removeItem('token');
+    setCurrentPage('home');
     setMessage('You have logged out successfully.');
     setMessageType('success');
   };
@@ -124,11 +134,38 @@ function App() {
 
         {user ? (
           <div className="welcome-section">
-            <h3>Welcome, {user.name}!</h3>
-            <p>You are successfully logged in to Nema.</p>
-            <button type="button" onClick={handleLogout}>
-              Log Out
-            </button>
+            <nav className="app-nav">
+              <button
+                type="button"
+                className={currentPage === 'home' ? 'active' : ''}
+                onClick={() => setCurrentPage('home')}
+              >
+                Dashboard
+              </button>
+              <button
+                type="button"
+                className={currentPage === 'profiles' ? 'active' : ''}
+                onClick={() => setCurrentPage('profiles')}
+              >
+                Manage Profiles
+              </button>
+              <button type="button" onClick={handleLogout}>
+                Log Out
+              </button>
+            </nav>
+
+            {currentPage === 'profiles' ? (
+              <ProfilePage
+                token={token}
+                user={user}
+                onUserUpdate={(updatedUser) => setUser(updatedUser)}
+              />
+            ) : (
+              <>
+                <h3>Welcome, {user.name}!</h3>
+                <p>You are successfully logged in to Nema.</p>
+              </>
+            )}
           </div>
         ) : (
           <>
