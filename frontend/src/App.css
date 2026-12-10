@@ -1,5 +1,321 @@
 
-/* Food Bundles Section */
+/* GLOBAL STYLES */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f5f8f4;
+  color: #263b2d;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* MAIN PAGE */
+
+.auth-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 35px 20px;
+}
+
+.auth-card {
+  max-width: 1250px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 35px rgba(30, 70, 40, 0.08);
+  text-align: center;
+}
+
+.auth-card > h1 {
+  margin: 35px 0 8px;
+  color: #287a45;
+  font-size: 54px;
+  font-weight: 800;
+}
+
+.auth-card > h2 {
+  margin: 10px 0;
+  color: #254b35;
+  font-size: 25px;
+}
+
+.intro {
+  max-width: 750px;
+  margin: 15px auto 25px;
+  padding: 0 15px;
+  color: #718074;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* REGISTER AND LOGIN TABS */
+
+.auth-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.auth-tabs button {
+  min-width: 130px;
+  padding: 12px 25px;
+  border: 1px solid #287a45;
+  border-radius: 9px;
+  background: white;
+  color: #287a45;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.auth-tabs button:hover,
+.auth-tabs button.active {
+  background: #287a45;
+  color: white;
+}
+
+/* AUTHENTICATION FORM */
+
+.auth-card form {
+  width: min(480px, 90%);
+  margin: 0 auto 35px;
+  text-align: left;
+}
+
+.auth-card form label {
+  display: block;
+  margin-bottom: 18px;
+  color: #344b38;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-card form input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 14px;
+  border: 1px solid #d6e2d6;
+  border-radius: 8px;
+  background: #fbfdfb;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.auth-card form input:focus {
+  border-color: #287a45;
+  box-shadow: 0 0 0 3px rgba(40, 122, 69, 0.12);
+}
+
+.auth-card form input::placeholder {
+  color: #a0aaa1;
+}
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-password {
+  margin-top: 8px;
+  padding: 12px 15px;
+  border: 1px solid #287a45;
+  border-radius: 8px;
+  background: white;
+  color: #287a45;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.toggle-password:hover {
+  background: #edf6ee;
+}
+
+.auth-card form > button[type="submit"] {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #287a45;
+  color: white;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.auth-card form > button[type="submit"]:hover {
+  background: #1d6035;
+}
+
+.auth-card form > button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* FORM VALIDATION AND MESSAGES */
+
+.field-error {
+  display: block;
+  margin-top: 6px;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.input-error {
+  border-color: #dc2626 !important;
+}
+
+.status-message {
+  width: min(480px, 90%);
+  margin: 0 auto 25px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.status-message.error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.status-message.success {
+  background: #edf8ef;
+  color: #16803b;
+}
+
+/* WELCOME SECTION */
+
+.welcome-section {
+  margin: 25px auto 40px;
+  padding: 25px;
+  max-width: 480px;
+  border-radius: 12px;
+  background: #f1f8f1;
+}
+
+.welcome-section h3 {
+  color: #287a45;
+}
+
+.welcome-section button {
+  padding: 11px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #287a45;
+  color: white;
+}
+
+/* HOW NEMA WORKS SECTION */
+
+.how-nema-works {
+  padding: 70px 8%;
+  background-color: #f7f9f4;
+  text-align: center;
+}
+
+.how-nema-heading h2 {
+  font-size: 36px;
+  color: #254b35;
+  margin-bottom: 15px;
+}
+
+.how-nema-heading p {
+  font-size: 16px;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.how-nema-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.how-nema-card {
+  background: white;
+  padding: 35px 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease;
+}
+
+.how-nema-card:hover {
+  transform: translateY(-6px);
+}
+
+.how-nema-number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #6b9b65;
+  margin-bottom: 18px;
+}
+
+.how-nema-card h3 {
+  font-size: 20px;
+  color: #254b35;
+  margin-bottom: 12px;
+}
+
+.how-nema-card p {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.7;
+}
+
+/* PARTNER SECTION */
+
+.partner-section {
+  padding: 45px 8%;
+  text-align: center;
+  background: white;
+}
+
+.partner-section h3 {
+  color: #254b35;
+  font-size: 27px;
+  margin-bottom: 15px;
+}
+
+.partner-section p {
+  max-width: 950px;
+  margin: 0 auto;
+  color: #718074;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.footer-text {
+  margin: 0;
+  padding: 22px;
+  background: #254b35;
+  color: white;
+  font-weight: 600;
+}
+
+/* FOOD BUNDLES SECTION */
 
 .food-bundles {
   margin: 40px 0;
@@ -70,120 +386,35 @@
   border-top: 1px solid #e8eee8;
 }
 
-/* Food Bundles Responsive Design */
+/* RESPONSIVE DESIGN */
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
+  .auth-page {
+    padding: 15px 10px;
+  }
+
+  .auth-card > h1 {
+    font-size: 42px;
+  }
+
+  .auth-card > h2 {
+    font-size: 19px;
+  }
+
+  .how-nema-steps,
   .bundles-container {
     grid-template-columns: 1fr;
   }
 
-  .food-bundles {
-    padding: 25px 16px;
-  }
-}
-.field-error {
-  display: block;
-  color: #dc2626;
-  font-size: 0.85rem;
-  margin-top: 0.25rem;
-}
-
-.input-error {
-  border-color: #dc2626 !important;
-}
-
-.password-wrapper {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.password-wrapper input {
-  flex: 1;
-}
-
-.toggle-password {
-  width: auto !important;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.status-message.error {
-  color: #dc2626;
-}
-
-.status-message.success {
-  color: #16a34a;
-}
-
-/* HOW NEMA WORKS SECTION */
-
-.how-nema-works {
-  padding: 70px 8%;
-  background-color: #f7f9f4;
-  text-align: center;
-}
-
-.how-nema-heading h2 {
-  font-size: 36px;
-  color: #254b35;
-  margin-bottom: 15px;
-}
-
-.how-nema-heading p {
-  font-size: 16px;
-  color: #666;
-  max-width: 600px;
-  margin: 0 auto 40px;
-  line-height: 1.7;
-}
-
-.how-nema-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.how-nema-card {
-  background: white;
-  padding: 35px 25px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-  transition: transform 0.3s ease;
-}
-
-.how-nema-card:hover {
-  transform: translateY(-6px);
-}
-
-.how-nema-number {
-  font-size: 30px;
-  font-weight: bold;
-  color: #6b9b65;
-  margin-bottom: 18px;
-}
-
-.how-nema-card h3 {
-  font-size: 20px;
-  color: #254b35;
-  margin-bottom: 12px;
-}
-
-.how-nema-card p {
-  font-size: 15px;
-  color: #666;
-  line-height: 1.7;
-}
-
-@media (max-width: 768px) {
-  .how-nema-steps {
-    grid-template-columns: 1fr;
+  .how-nema-works {
+    padding: 45px 18px;
   }
 
   .how-nema-heading h2 {
     font-size: 28px;
+  }
+
+  .partner-section {
+    padding: 35px 20px;
   }
 }
