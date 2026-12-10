@@ -36,5 +36,10 @@ const startServer = async () => {
     process.exit(1);
   }
 };
-
+const foodListingRoutes = require('./routes/foodListingRoutes');
+app.use('/api/food-listings', (req, res, next) => {
+  console.log('FOOD REQUEST RECEIVED:', req.method, req.originalUrl);
+  next();
+}, foodListingRoutes);
+console.log('Food listing routes mounted successfully');
 startServer();
