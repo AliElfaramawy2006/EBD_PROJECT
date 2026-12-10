@@ -224,32 +224,85 @@ const reservationSchema = new mongoose.Schema({
 
 ## 6. Run it locally
 
-> Leave this section as it is until Submission 2 (Thursday 10 December 2026,
-> 23:59). Then fill it in: we follow these steps to run your project.
-
 ### Back end
+
+Open a terminal in the project folder and navigate to the backend:
 
 ```bash
 cd backend
+```
+
+Install the dependencies:
+
+```bash
 npm install
-# create backend/.env from backend/.env.example (see the table below)
+```
+
+Create a `.env` file inside the `backend` folder by copying `.env.example`. Replace the placeholder values with your own configuration.
+
+The backend requires the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `PORT` | The port used by the Express server. The default is `3000`. |
+| `MONGODB_URI` | The MongoDB Atlas connection string used to connect to the database. |
+| `JWT_SECRET` | A long, random secret used to sign and verify authentication tokens. |
+
+Start the backend:
+
+```bash
 npm start
 ```
 
-The API runs on http://localhost:3000.
+The API runs at:
 
-| Variable in `.env` | What it is |
-|---|---|
-| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
-| `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
+`http://localhost:3000`
+
+Health check endpoint:
+
+`http://localhost:3000/api/health`
+
+Expected response:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+Authentication endpoints:
+
+- `POST /api/auth/register` — Creates a new user account.
+- `POST /api/auth/login` — Authenticates an existing user.
 
 ### Front end
 
+Open a **second terminal** from the project root and navigate to the frontend:
+
 ```bash
 cd frontend
+```
+
+Install the dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
+Vite displays the local address in the terminal. By default, the frontend runs at:
+
+`http://localhost:5173`
+
+Open the displayed address in your browser to access Nema.
+
+### Important
+
+- The backend must be running while using the frontend authentication features.
+- Never commit your actual `.env` file or expose your MongoDB connection string or JWT secret.
+- The `backend/.env.example` file contains placeholder values and should be included in the repository.
