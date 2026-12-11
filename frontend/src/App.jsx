@@ -1,7 +1,10 @@
+
 import { useState } from 'react';
 import './App.css';
 import ProfilePage from './ProfilePage';
 import BrowseBundlesPage from './BrowseBundlesPage';
+import ReservationManagementPage from './ReservationManagementPage';
+import FoodListingManagementPage from './FoodListingManagementPage';
 
 const API_URL = 'http://localhost:3000/api/auth';
 
@@ -12,6 +15,7 @@ function App() {
     email: '',
     password: ''
   });
+
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState('');
@@ -74,9 +78,7 @@ function App() {
     setMessage('');
     setMessageType('');
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
 
@@ -96,17 +98,22 @@ function App() {
       }
 
       setUser(data.user);
+
       if (data.token) {
         setToken(data.token);
         localStorage.setItem('token', data.token);
       }
+
       setMessage(data.message || 'Success!');
       setMessageType('success');
       setFormData({ name: '', email: '', password: '' });
       setErrors({});
+      setCurrentPage('home');
+
     } catch (error) {
       setMessage(error.message || 'Could not connect to the server.');
       setMessageType('error');
+
     } finally {
       setLoading(false);
     }
@@ -124,6 +131,7 @@ function App() {
   return (
     <main className="auth-page">
       <section className="auth-card">
+
         <h1 id="project-name">Nema</h1>
         <h2>Rescue Food. Save Money. Reduce Waste.</h2>
 
@@ -134,7 +142,9 @@ function App() {
 
         {user ? (
           <div className="welcome-section">
+
             <nav className="app-nav">
+
               <button
                 type="button"
                 className={currentPage === 'home' ? 'active' : ''}
@@ -142,6 +152,7 @@ function App() {
               >
                 Dashboard
               </button>
+
               <button
                 type="button"
                 className={currentPage === 'browse' ? 'active' : ''}
@@ -149,6 +160,7 @@ function App() {
               >
                 Browse Bundles
               </button>
+
               <button
                 type="button"
                 className={currentPage === 'profiles' ? 'active' : ''}
@@ -156,29 +168,68 @@ function App() {
               >
                 Manage Profiles
               </button>
-              <button type="button" onClick={handleLogout}>
+
+              <button
+                type="button"
+                className={currentPage === 'listings' ? 'active' : ''}
+                onClick={() => setCurrentPage('listings')}
+              >
+                Manage Food Listings
+              </button>
+
+              <button
+                type="button"
+                className={currentPage === 'reservations' ? 'active' : ''}
+                onClick={() => setCurrentPage('reservations')}
+              >
+                Manage Reservations
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+              >
                 Log Out
               </button>
+
             </nav>
 
             {currentPage === 'browse' ? (
+
               <BrowseBundlesPage token={token} />
+
             ) : currentPage === 'profiles' ? (
+
               <ProfilePage
                 token={token}
                 user={user}
                 onUserUpdate={(updatedUser) => setUser(updatedUser)}
               />
+
+            ) : currentPage === 'listings' ? (
+
+              <FoodListingManagementPage token={token} />
+
+            ) : currentPage === 'reservations' ? (
+
+              <ReservationManagementPage token={token} />
+
             ) : (
+
               <>
                 <h3>Welcome, {user.name}!</h3>
                 <p>You are successfully logged in to Nema.</p>
               </>
+
             )}
+
           </div>
+
         ) : (
+
           <>
             <div className="auth-tabs">
+
               <button
                 type="button"
                 className={mode === 'register' ? 'active' : ''}
@@ -194,12 +245,15 @@ function App() {
               >
                 Login
               </button>
+
             </div>
 
             <form onSubmit={handleSubmit} noValidate>
+
               {mode === 'register' && (
                 <label>
                   Full Name
+
                   <input
                     type="text"
                     name="name"
@@ -208,14 +262,18 @@ function App() {
                     onChange={handleChange}
                     className={errors.name ? 'input-error' : ''}
                   />
+
                   {errors.name && (
-                    <span className="field-error">{errors.name}</span>
+                    <span className="field-error">
+                      {errors.name}
+                    </span>
                   )}
                 </label>
               )}
 
               <label>
                 Email Address
+
                 <input
                   type="email"
                   name="email"
@@ -224,14 +282,19 @@ function App() {
                   onChange={handleChange}
                   className={errors.email ? 'input-error' : ''}
                 />
+
                 {errors.email && (
-                  <span className="field-error">{errors.email}</span>
+                  <span className="field-error">
+                    {errors.email}
+                  </span>
                 )}
               </label>
 
               <label>
                 Password
+
                 <div className="password-wrapper">
+
                   <input
                     type={showPassword ? 'text' : 'password'}
                     name="password"
@@ -240,6 +303,7 @@ function App() {
                     onChange={handleChange}
                     className={errors.password ? 'input-error' : ''}
                   />
+
                   <button
                     type="button"
                     className="toggle-password"
@@ -247,9 +311,13 @@ function App() {
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
+
                 </div>
+
                 {errors.password && (
-                  <span className="field-error">{errors.password}</span>
+                  <span className="field-error">
+                    {errors.password}
+                  </span>
                 )}
               </label>
 
@@ -260,6 +328,7 @@ function App() {
                     ? 'Create Account'
                     : 'Login'}
               </button>
+
             </form>
 
             {message && (
@@ -267,12 +336,16 @@ function App() {
                 {message}
               </p>
             )}
+
           </>
+
         )}
 
         <section className="how-nema-works">
+
           <div className="how-nema-heading">
             <h2>How Nema Works</h2>
+
             <p>
               Saving food and money has never been easier.
               Follow three simple steps to enjoy great food at lower prices.
@@ -280,9 +353,11 @@ function App() {
           </div>
 
           <div className="how-nema-steps">
+
             <div className="how-nema-card">
               <div className="how-nema-number">01</div>
               <h3>Discover Discounted Food</h3>
+
               <p>
                 Explore delicious surplus food bundles from nearby
                 bakeries, cafes, and supermarkets at discounted prices.
@@ -292,6 +367,7 @@ function App() {
             <div className="how-nema-card">
               <div className="how-nema-number">02</div>
               <h3>Reserve Your Food</h3>
+
               <p>
                 Choose your favorite food bundle and reserve it
                 easily before it sells out.
@@ -301,27 +377,33 @@ function App() {
             <div className="how-nema-card">
               <div className="how-nema-number">03</div>
               <h3>Pick It Up</h3>
+
               <p>
                 Visit the business at the selected pickup time
                 and collect your reserved food.
               </p>
             </div>
+
           </div>
         </section>
 
         <section className="partner-section">
+
           <h3>Partner With Nema</h3>
+
           <p>
             Are you a bakery, cafe, or supermarket with daily surplus food?
             Join Nema as a partner business to list unsold meals and groceries,
             attract new local customers, reduce food waste, and earn extra
             revenue from food that would otherwise go to waste.
           </p>
+
         </section>
 
         <p className="footer-text">
           Good food deserves a second chance.
         </p>
+
       </section>
     </main>
   );
