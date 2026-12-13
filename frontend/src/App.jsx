@@ -128,284 +128,249 @@ function App() {
     setMessageType('success');
   };
 
+  const navItems = [
+    { id: 'home', label: 'Dashboard' },
+    { id: 'browse', label: 'Browse bundles' },
+    { id: 'listings', label: 'My listings' },
+    { id: 'reservations', label: 'Reservations' },
+    { id: 'profiles', label: 'Profile' },
+  ];
+
+  const firstName = user?.name ? user.name.split(' ')[0] : '';
+
   return (
-    <main className="auth-page">
-      <section className="auth-card">
+    <div className="app">
+      <header className="topbar">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => user && setCurrentPage('home')}
+        >
+          <span className="brand-mark" aria-hidden="true">ن</span>
+          <span className="brand-name">Nema</span>
+        </button>
 
-        <h1 id="project-name">Nema</h1>
-        <h2>Rescue Food. Save Money. Reduce Waste.</h2>
-
-        <p className="intro">
-          Discover surplus food bundles from nearby bakeries, cafes,
-          and supermarkets at discounted prices.
-        </p>
-
-        {user ? (
-          <div className="welcome-section">
-
-            <nav className="app-nav">
-
+        {user && (
+          <nav className="app-nav" aria-label="Main">
+            {navItems.map((item) => (
               <button
+                key={item.id}
                 type="button"
-                className={currentPage === 'home' ? 'active' : ''}
-                onClick={() => setCurrentPage('home')}
+                className={currentPage === item.id ? 'active' : ''}
+                aria-current={currentPage === item.id ? 'page' : undefined}
+                onClick={() => setCurrentPage(item.id)}
               >
-                Dashboard
+                {item.label}
               </button>
-
-              <button
-                type="button"
-                className={currentPage === 'browse' ? 'active' : ''}
-                onClick={() => setCurrentPage('browse')}
-              >
-                Browse Bundles
-              </button>
-
-              <button
-                type="button"
-                className={currentPage === 'profiles' ? 'active' : ''}
-                onClick={() => setCurrentPage('profiles')}
-              >
-                Manage Profiles
-              </button>
-
-              <button
-                type="button"
-                className={currentPage === 'listings' ? 'active' : ''}
-                onClick={() => setCurrentPage('listings')}
-              >
-                Manage Food Listings
-              </button>
-
-              <button
-                type="button"
-                className={currentPage === 'reservations' ? 'active' : ''}
-                onClick={() => setCurrentPage('reservations')}
-              >
-                Manage Reservations
-              </button>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-              >
-                Log Out
-              </button>
-
-            </nav>
-
-            {currentPage === 'browse' ? (
-
-              <BrowseBundlesPage token={token} />
-
-            ) : currentPage === 'profiles' ? (
-
-              <ProfilePage
-                token={token}
-                user={user}
-                onUserUpdate={(updatedUser) => setUser(updatedUser)}
-              />
-
-            ) : currentPage === 'listings' ? (
-
-              <FoodListingManagementPage token={token} />
-
-            ) : currentPage === 'reservations' ? (
-
-              <ReservationManagementPage token={token} />
-
-            ) : (
-
-              <>
-                <h3>Welcome, {user.name}!</h3>
-                <p>You are successfully logged in to Nema.</p>
-              </>
-
-            )}
-
-          </div>
-
-        ) : (
-
-          <>
-            <div className="auth-tabs">
-
-              <button
-                type="button"
-                className={mode === 'register' ? 'active' : ''}
-                onClick={() => handleModeSwitch('register')}
-              >
-                Register
-              </button>
-
-              <button
-                type="button"
-                className={mode === 'login' ? 'active' : ''}
-                onClick={() => handleModeSwitch('login')}
-              >
-                Login
-              </button>
-
-            </div>
-
-            <form onSubmit={handleSubmit} noValidate>
-
-              {mode === 'register' && (
-                <label>
-                  Full Name
-
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className={errors.name ? 'input-error' : ''}
-                  />
-
-                  {errors.name && (
-                    <span className="field-error">
-                      {errors.name}
-                    </span>
-                  )}
-                </label>
-              )}
-
-              <label>
-                Email Address
-
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className={errors.email ? 'input-error' : ''}
-                />
-
-                {errors.email && (
-                  <span className="field-error">
-                    {errors.email}
-                  </span>
-                )}
-              </label>
-
-              <label>
-                Password
-
-                <div className="password-wrapper">
-
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    placeholder="At least 8 characters"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className={errors.password ? 'input-error' : ''}
-                  />
-
-                  <button
-                    type="button"
-                    className="toggle-password"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-
-                </div>
-
-                {errors.password && (
-                  <span className="field-error">
-                    {errors.password}
-                  </span>
-                )}
-              </label>
-
-              <button type="submit" disabled={loading}>
-                {loading
-                  ? 'Please wait...'
-                  : mode === 'register'
-                    ? 'Create Account'
-                    : 'Login'}
-              </button>
-
-            </form>
-
-            {message && (
-              <p className={`status-message ${messageType}`}>
-                {message}
-              </p>
-            )}
-
-          </>
-
+            ))}
+          </nav>
         )}
 
-        <section className="how-nema-works">
-
-          <div className="how-nema-heading">
-            <h2>How Nema Works</h2>
-
-            <p>
-              Saving food and money has never been easier.
-              Follow three simple steps to enjoy great food at lower prices.
-            </p>
+        {user && (
+          <div className="topbar-user">
+            <span className="avatar" aria-hidden="true">
+              {firstName.charAt(0).toUpperCase()}
+            </span>
+            <button type="button" className="btn-ghost small" onClick={handleLogout}>
+              Log out
+            </button>
           </div>
+        )}
+      </header>
 
-          <div className="how-nema-steps">
+      {user ? (
+        <main className="workspace">
+          {currentPage === 'browse' ? (
+            <BrowseBundlesPage token={token} />
+          ) : currentPage === 'profiles' ? (
+            <ProfilePage
+              token={token}
+              user={user}
+              onUserUpdate={(updatedUser) => setUser(updatedUser)}
+            />
+          ) : currentPage === 'listings' ? (
+            <FoodListingManagementPage token={token} />
+          ) : currentPage === 'reservations' ? (
+            <ReservationManagementPage token={token} />
+          ) : (
+            <section className="dashboard">
+              <div className="dashboard-hello">
+                <h1>Good to see you, {firstName}.</h1>
+                <p>What would you like to do today?</p>
+              </div>
 
-            <div className="how-nema-card">
-              <div className="how-nema-number">01</div>
-              <h3>Discover Discounted Food</h3>
-
-              <p>
-                Explore delicious surplus food bundles from nearby
-                bakeries, cafes, and supermarkets at discounted prices.
+              <div className="dashboard-grid">
+                <button type="button" className="tile tile-browse" onClick={() => setCurrentPage('browse')}>
+                  <h3>Browse bundles</h3>
+                  <p>Find tonight&apos;s surplus food from shops near you and reserve before it sells out.</p>
+                </button>
+                <button type="button" className="tile tile-listings" onClick={() => setCurrentPage('listings')}>
+                  <h3>Post a bundle</h3>
+                  <p>Have food left at closing time? List it at a discount in under a minute.</p>
+                </button>
+                <button type="button" className="tile tile-reservations" onClick={() => setCurrentPage('reservations')}>
+                  <h3>Manage reservations</h3>
+                  <p>Confirm orders, mark them ready, and hand them over at pickup.</p>
+                </button>
+                <button type="button" className="tile tile-profile" onClick={() => setCurrentPage('profiles')}>
+                  <h3>Your profile</h3>
+                  <p>Update your details and your shop&apos;s address and phone number.</p>
+                </button>
+              </div>
+            </section>
+          )}
+        </main>
+      ) : (
+        <main className="landing">
+          <section className="hero">
+            <div className="hero-copy">
+              <h1>
+                Tonight&apos;s leftovers,
+                <br />
+                tomorrow&apos;s savings.
+              </h1>
+              <p className="hero-lead">
+                Bakeries, cafes and supermarkets near you list the food they
+                didn&apos;t sell today at 50–70% off. Reserve a bundle, pick it
+                up before closing, and keep good food out of the bin.
               </p>
+              <ul className="hero-facts">
+                <li><strong>50–70%</strong> off the shop price</li>
+                <li><strong>Pickup</strong> before closing time</li>
+                <li><strong>Local</strong> bakeries, cafes and markets</li>
+              </ul>
             </div>
 
-            <div className="how-nema-card">
-              <div className="how-nema-number">02</div>
-              <h3>Reserve Your Food</h3>
+            <div className="auth-panel">
+              <div className="auth-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'register'}
+                  className={mode === 'register' ? 'active' : ''}
+                  onClick={() => handleModeSwitch('register')}
+                >
+                  Create account
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'login'}
+                  className={mode === 'login' ? 'active' : ''}
+                  onClick={() => handleModeSwitch('login')}
+                >
+                  Log in
+                </button>
+              </div>
 
+              <form className="form" onSubmit={handleSubmit} noValidate>
+                {mode === 'register' && (
+                  <label className="field">
+                    <span>Full name</span>
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Your name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      className={errors.name ? 'input-error' : ''}
+                    />
+                    {errors.name && <span className="field-error">{errors.name}</span>}
+                  </label>
+                )}
+
+                <label className="field">
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className={errors.email ? 'input-error' : ''}
+                  />
+                  {errors.email && <span className="field-error">{errors.email}</span>}
+                </label>
+
+                <label className="field">
+                  <span>Password</span>
+                  <div className="password-wrapper">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      placeholder="At least 8 characters"
+                      value={formData.password}
+                      onChange={handleChange}
+                      className={errors.password ? 'input-error' : ''}
+                    />
+                    <button
+                      type="button"
+                      className="toggle-password"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  {errors.password && <span className="field-error">{errors.password}</span>}
+                </label>
+
+                <button type="submit" className="btn-primary wide" disabled={loading}>
+                  {loading
+                    ? 'Please wait...'
+                    : mode === 'register'
+                      ? 'Create account'
+                      : 'Log in'}
+                </button>
+              </form>
+
+              {message && (
+                <p className={`status-message ${messageType}`}>{message}</p>
+              )}
+            </div>
+          </section>
+
+          <section className="how-it-works">
+            <h2>How Nema works</h2>
+            <ol className="steps">
+              <li>
+                <h3>Find a bundle</h3>
+                <p>See surplus bread, meals and groceries from shops near you, with the price before and after the discount.</p>
+              </li>
+              <li>
+                <h3>Reserve it</h3>
+                <p>Choose how many you want. The shop confirms your order and gets it ready.</p>
+              </li>
+              <li>
+                <h3>Pick it up</h3>
+                <p>Go to the shop before closing time and collect your food.</p>
+              </li>
+            </ol>
+          </section>
+
+          <section className="partner-band">
+            <div>
+              <h2>Run a bakery, cafe or supermarket?</h2>
               <p>
-                Choose your favorite food bundle and reserve it
-                easily before it sells out.
+                List what you didn&apos;t sell today, reach new customers nearby,
+                and earn back money on food that would otherwise be thrown away.
               </p>
             </div>
+            <button
+              type="button"
+              className="btn-saffron"
+              onClick={() => {
+                handleModeSwitch('register');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              Join as a partner
+            </button>
+          </section>
 
-            <div className="how-nema-card">
-              <div className="how-nema-number">03</div>
-              <h3>Pick It Up</h3>
-
-              <p>
-                Visit the business at the selected pickup time
-                and collect your reserved food.
-              </p>
-            </div>
-
-          </div>
-        </section>
-
-        <section className="partner-section">
-
-          <h3>Partner With Nema</h3>
-
-          <p>
-            Are you a bakery, cafe, or supermarket with daily surplus food?
-            Join Nema as a partner business to list unsold meals and groceries,
-            attract new local customers, reduce food waste, and earn extra
-            revenue from food that would otherwise go to waste.
-          </p>
-
-        </section>
-
-        <p className="footer-text">
-          Good food deserves a second chance.
-        </p>
-
-      </section>
-    </main>
+          <footer className="site-footer">Good food deserves a second chance.</footer>
+        </main>
+      )}
+    </div>
   );
 }
 

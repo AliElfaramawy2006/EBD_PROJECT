@@ -106,8 +106,15 @@ function ProfilePage({ token, user, onUserUpdate }) {
   };
 
   return (
-    <div className="profile-manager">
-      <h3>Manage Profiles</h3>
+    <section className="page narrow">
+      <header className="page-head">
+        <div>
+          <h1>Profile</h1>
+          <p>Keep your details and your shop&apos;s contact information up to date.</p>
+        </div>
+      </header>
+
+      <div className="panel">
 
       <div className="auth-tabs">
         <button
@@ -118,7 +125,7 @@ function ProfilePage({ token, user, onUserUpdate }) {
             setStatus({ text: '', type: '' });
           }}
         >
-          User Profile
+          Your details
         </button>
         <button
           type="button"
@@ -128,14 +135,14 @@ function ProfilePage({ token, user, onUserUpdate }) {
             setStatus({ text: '', type: '' });
           }}
         >
-          Business Profile
+          Your shop
         </button>
       </div>
 
       {activeTab === 'user' ? (
-        <form onSubmit={handleUserSubmit}>
-          <label>
-            Full Name
+        <form className="form" onSubmit={handleUserSubmit}>
+          <label className="field">
+            <span>Full Name</span>
             <input
               type="text"
               value={userForm.name}
@@ -143,8 +150,8 @@ function ProfilePage({ token, user, onUserUpdate }) {
               required
             />
           </label>
-          <label>
-            Email Address
+          <label className="field">
+            <span>Email Address</span>
             <input
               type="email"
               value={userForm.email}
@@ -152,14 +159,14 @@ function ProfilePage({ token, user, onUserUpdate }) {
               required
             />
           </label>
-          <button type="submit" disabled={loading}>
+          <button type="submit" className="btn-primary wide" disabled={loading}>
             {loading ? 'Saving...' : 'Save User Profile'}
           </button>
         </form>
       ) : (
-        <form onSubmit={handleBusinessSubmit}>
-          <label>
-            Business Name
+        <form className="form" onSubmit={handleBusinessSubmit}>
+          <label className="field">
+            <span>Business Name</span>
             <input
               type="text"
               placeholder="e.g., Nile Bakery"
@@ -170,8 +177,8 @@ function ProfilePage({ token, user, onUserUpdate }) {
               required
             />
           </label>
-          <label>
-            Business Email
+          <label className="field">
+            <span>Business Email</span>
             <input
               type="email"
               placeholder="contact@bakery.com"
@@ -182,8 +189,8 @@ function ProfilePage({ token, user, onUserUpdate }) {
               required
             />
           </label>
-          <label>
-            Address
+          <label className="field">
+            <span>Address</span>
             <input
               type="text"
               placeholder="Street, District, City"
@@ -194,8 +201,8 @@ function ProfilePage({ token, user, onUserUpdate }) {
               required
             />
           </label>
-          <label>
-            Phone (Optional)
+          <label className="field">
+            <span>Phone (Optional)</span>
             <input
               type="text"
               placeholder="+20 1XX XXX XXXX"
@@ -205,7 +212,7 @@ function ProfilePage({ token, user, onUserUpdate }) {
               }
             />
           </label>
-          <button type="submit" disabled={loading}>
+          <button type="submit" className="btn-primary wide" disabled={loading}>
             {loading ? 'Saving...' : 'Save Business Profile'}
           </button>
         </form>
@@ -214,7 +221,8 @@ function ProfilePage({ token, user, onUserUpdate }) {
       {status.text && (
         <p className={`status-message ${status.type}`}>{status.text}</p>
       )}
-    </div>
+      </div>
+    </section>
   );
 }
 

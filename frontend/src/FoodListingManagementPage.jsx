@@ -73,55 +73,93 @@ function FoodListingManagementPage({ token }) {
     }
   };
 
+  const isError = message && !message.toLowerCase().includes('success');
+
   return (
-    <div className="reservation-management">
-      <h2>Create Food Listing</h2>
-      <form onSubmit={handleSubmit}>
-        <label>Food Bundle Name
-          <input required value={form.title}
-            onChange={e => setForm({...form, title:e.target.value})} />
-        </label>
-
-        <label>Description
-          <textarea value={form.description}
-            onChange={e => setForm({...form, description:e.target.value})} />
-        </label>
-
-        <label>Discounted Price (EGP)
-          <input required type="number" min="0" value={form.price}
-            onChange={e => setForm({...form, price:e.target.value})} />
-        </label>
-
-        <label>Original Price (EGP)
-          <input type="number" min="0" value={form.originalPrice}
-            onChange={e => setForm({...form, originalPrice:e.target.value})} />
-        </label>
-
-        <label>Available Quantity
-          <input required type="number" min="1" value={form.quantity}
-            onChange={e => setForm({...form, quantity:e.target.value})} />
-        </label>
-
-        <label>Expiry Date
-          <input type="date" value={form.expiryDate}
-            onChange={e => setForm({...form, expiryDate:e.target.value})} />
-        </label>
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Creating...' : 'Create Food Listing'}
-        </button>
-      </form>
-
-      {message && <p>{message}</p>}
-
-      <h3>My Food Listings</h3>
-      {listings.map(item => (
-        <div key={item._id} className="reservation-card">
-          <strong>{item.title}</strong>
-          <p>Price: {item.price} EGP | Quantity: {item.quantity}</p>
+    <section className="page">
+      <header className="page-head">
+        <div>
+          <h1>My listings</h1>
+          <p>Post the food you didn&apos;t sell today so nearby customers can reserve it.</p>
         </div>
-      ))}
-    </div>
+      </header>
+
+      <div className="split">
+        <form className="panel form" onSubmit={handleSubmit}>
+          <h2>New bundle</h2>
+          <label className="field">
+            <span>Bundle name</span>
+            <input required placeholder="e.g. Evening bread box" value={form.title}
+              onChange={e => setForm({...form, title:e.target.value})} />
+          </label>
+
+          <label className="field">
+            <span>Description</span>
+            <textarea rows="3" placeholder="What's inside?" value={form.description}
+              onChange={e => setForm({...form, description:e.target.value})} />
+          </label>
+
+          <div className="field-row">
+            <label className="field">
+              <span>Your price (EGP)</span>
+              <input required type="number" min="0" value={form.price}
+                onChange={e => setForm({...form, price:e.target.value})} />
+            </label>
+            <label className="field">
+              <span>Original price (EGP)</span>
+              <input type="number" min="0" value={form.originalPrice}
+                onChange={e => setForm({...form, originalPrice:e.target.value})} />
+            </label>
+          </div>
+
+          <div className="field-row">
+            <label className="field">
+              <span>Quantity</span>
+              <input required type="number" min="1" value={form.quantity}
+                onChange={e => setForm({...form, quantity:e.target.value})} />
+            </label>
+            <label className="field">
+              <span>Pick up by</span>
+              <input type="date" value={form.expiryDate}
+                onChange={e => setForm({...form, expiryDate:e.target.value})} />
+            </label>
+          </div>
+
+          <button type="submit" className="btn-primary wide" disabled={loading}>
+            {loading ? 'Posting...' : 'Post bundle'}
+          </button>
+
+          {message && (
+            <p className={`status-message ${isError ? 'error' : 'success'}`}>{message}</p>
+          )}
+        </form>
+
+        <div className="listing-list">
+          <h2>Posted bundles <span className="col-count">{listings.length}</span></h2>
+          {listings.length === 0 ? (
+            <div className="empty small">
+              <p>Your posted bundles will show here.</p>
+            </div>
+          ) : (
+            listings.map(item => (
+              <article key={item._id} className="listing-row">
+                <div>
+                  <h3>{item.title}</h3>
+                  {item.description && <p>{item.description}</p>}
+                </div>
+                <div className="listing-meta">
+                  <strong>{item.price} EGP</strong>
+                  {item.originalPrice > item.price && <s>{item.originalPrice} EGP</s>}
+                  <span className={`stock${item.quantity === 0 ? ' out' : ''}`}>
+                    {item.quantity === 0 ? 'Sold out' : `${item.quantity} left`}
+                  </span>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
