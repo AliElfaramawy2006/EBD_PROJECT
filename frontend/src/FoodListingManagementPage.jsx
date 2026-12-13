@@ -54,9 +54,9 @@ function FoodListingManagementPage({ token }) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Could not create listing.');
+      if (!res.ok) throw new Error(data.message || 'Could not add the product.');
 
-      setMessage('Food listing created successfully!');
+      setMessage('Product listing created successfully!');
       setForm({
         title: '',
         description: '',
@@ -79,16 +79,16 @@ function FoodListingManagementPage({ token }) {
     <section className="page">
       <header className="page-head">
         <div>
-          <h1>My listings</h1>
-          <p>Post the food you didn&apos;t sell today so nearby customers can reserve it.</p>
+          <h1>Manage Product Listings</h1>
+          <p>Add the products you didn&apos;t sell today so nearby customers can send you purchase requests.</p>
         </div>
       </header>
 
       <div className="split">
         <form className="panel form" onSubmit={handleSubmit}>
-          <h2>New bundle</h2>
+          <h2>New product</h2>
           <label className="field">
-            <span>Bundle name</span>
+            <span>Product name</span>
             <input required placeholder="e.g. Evening bread box" value={form.title}
               onChange={e => setForm({...form, title:e.target.value})} />
           </label>
@@ -126,7 +126,7 @@ function FoodListingManagementPage({ token }) {
           </div>
 
           <button type="submit" className="btn-primary wide" disabled={loading}>
-            {loading ? 'Posting...' : 'Post bundle'}
+            {loading ? 'Adding...' : 'Add product'}
           </button>
 
           {message && (
@@ -135,10 +135,10 @@ function FoodListingManagementPage({ token }) {
         </form>
 
         <div className="listing-list">
-          <h2>Posted bundles <span className="col-count">{listings.length}</span></h2>
+          <h2>My products <span className="col-count">{listings.length}</span></h2>
           {listings.length === 0 ? (
             <div className="empty small">
-              <p>Your posted bundles will show here.</p>
+              <p>Products you add will show here.</p>
             </div>
           ) : (
             listings.map(item => (

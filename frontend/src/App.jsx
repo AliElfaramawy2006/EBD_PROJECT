@@ -130,10 +130,10 @@ function App() {
 
   const navItems = [
     { id: 'home', label: 'Dashboard' },
-    { id: 'browse', label: 'Browse bundles' },
-    { id: 'listings', label: 'My listings' },
-    { id: 'reservations', label: 'Reservations' },
-    { id: 'profiles', label: 'Profile' },
+    { id: 'browse', label: 'Browse Products' },
+    { id: 'listings', label: 'Product Listings' },
+    { id: 'reservations', label: 'Purchase Requests' },
+    { id: 'profiles', label: 'My Profile' },
   ];
 
   const firstName = user?.name ? user.name.split(' ')[0] : '';
@@ -201,20 +201,20 @@ function App() {
 
               <div className="dashboard-grid">
                 <button type="button" className="tile tile-browse" onClick={() => setCurrentPage('browse')}>
-                  <h3>Browse bundles</h3>
-                  <p>Find tonight&apos;s surplus food from shops near you and reserve before it sells out.</p>
+                  <h3>Browse Products</h3>
+                  <p>Find discounted surplus food products from shops near you and send a purchase request.</p>
                 </button>
                 <button type="button" className="tile tile-listings" onClick={() => setCurrentPage('listings')}>
-                  <h3>Post a bundle</h3>
-                  <p>Have food left at closing time? List it at a discount in under a minute.</p>
+                  <h3>Manage Product Listings</h3>
+                  <p>Add the products you didn&apos;t sell today, with your price and quantity.</p>
                 </button>
                 <button type="button" className="tile tile-reservations" onClick={() => setCurrentPage('reservations')}>
-                  <h3>Manage reservations</h3>
-                  <p>Confirm orders, mark them ready, and hand them over at pickup.</p>
+                  <h3>Manage Purchase Requests</h3>
+                  <p>Confirm requests from customers, mark them ready, and hand them over at pickup.</p>
                 </button>
                 <button type="button" className="tile tile-profile" onClick={() => setCurrentPage('profiles')}>
-                  <h3>Your profile</h3>
-                  <p>Update your details and your shop&apos;s address and phone number.</p>
+                  <h3>Manage User Profile</h3>
+                  <p>View and update your name and email address.</p>
                 </button>
               </div>
             </section>
@@ -231,7 +231,7 @@ function App() {
               </h1>
               <p className="hero-lead">
                 Bakeries, cafes and supermarkets near you list the food they
-                didn&apos;t sell today at 50–70% off. Reserve a bundle, pick it
+                didn&apos;t sell today at 50–70% off. Send a purchase request, pick it
                 up before closing, and keep good food out of the bin.
               </p>
               <ul className="hero-facts">
@@ -333,12 +333,12 @@ function App() {
             <h2>How Nema works</h2>
             <ol className="steps">
               <li>
-                <h3>Find a bundle</h3>
+                <h3>Find a product</h3>
                 <p>See surplus bread, meals and groceries from shops near you, with the price before and after the discount.</p>
               </li>
               <li>
-                <h3>Reserve it</h3>
-                <p>Choose how many you want. The shop confirms your order and gets it ready.</p>
+                <h3>Send a purchase request</h3>
+                <p>Choose how many you want. The shop confirms your request and gets it ready.</p>
               </li>
               <li>
                 <h3>Pick it up</h3>

@@ -15,7 +15,7 @@ function BrowseBundlesPage({ token }) {
     try {
       const res = await fetch(`${RESERVATIONS_API}/bundles`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Could not load bundles.');
+      if (!res.ok) throw new Error(data.message || 'Could not load products.');
       setBundles(data.bundles || []);
     } catch (err) {
       setStatus({ text: err.message, type: 'error' });
@@ -47,9 +47,9 @@ function BrowseBundlesPage({ token }) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Reservation failed.');
+      if (!res.ok) throw new Error(data.message || 'Could not send the purchase request.');
 
-      setStatus({ text: data.message, type: 'success' });
+      setStatus({ text: 'Purchase request sent. The shop will confirm it soon.', type: 'success' });
       fetchBundles(); // Refresh remaining quantities
     } catch (err) {
       setStatus({ text: err.message, type: 'error' });
@@ -69,18 +69,18 @@ function BrowseBundlesPage({ token }) {
     <section className="page">
       <header className="page-head">
         <div>
-          <h1>Browse bundles</h1>
-          <p>Surplus food from shops near you, at a fraction of the price.</p>
+          <h1>Browse Products</h1>
+          <p>Surplus food products from shops near you. Send a purchase request for the ones you want.</p>
         </div>
       </header>
 
       <input
         type="search"
         className="search wide"
-        placeholder="Search bakeries, meals or bundles"
+        placeholder="Search products"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        aria-label="Search bundles"
+        aria-label="Search products"
       />
 
       {status.text && (
@@ -93,7 +93,7 @@ function BrowseBundlesPage({ token }) {
         </div>
       ) : filteredBundles.length === 0 ? (
         <div className="empty">
-          <h3>{search ? 'No bundles match your search' : 'No bundles right now'}</h3>
+          <h3>{search ? 'No products match your search' : 'No products right now'}</h3>
           <p>{search ? 'Try another word, like bread or cake.' : 'Shops usually post near closing time. Check back this evening.'}</p>
         </div>
       ) : (
@@ -105,7 +105,7 @@ function BrowseBundlesPage({ token }) {
             return (
               <article key={bundle._id} className="bundle-card">
                 {off && <span className="discount">−{off}%</span>}
-                <h3>{bundle.title || bundle.name || 'Surplus food bundle'}</h3>
+                <h3>{bundle.title || bundle.name || 'Product'}</h3>
                 {bundle.business?.businessName && (
                   <p className="bundle-shop">
                     {bundle.business.businessName}
@@ -142,7 +142,7 @@ function BrowseBundlesPage({ token }) {
                     disabled={reservingId === bundle._id}
                     onClick={() => handleReserve(bundle._id)}
                   >
-                    {reservingId === bundle._id ? 'Reserving...' : 'Reserve'}
+                    {reservingId === bundle._id ? 'Sending...' : 'Send purchase request'}
                   </button>
                 </div>
               </article>

@@ -1209,3 +1209,26 @@ button:disabled {
     padding: 20px;
   }
 }
+
+/* ---------- Profile ---------- */
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-card h2 {
+  font-size: 22px;
+}
+.profile-card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.avatar.large {
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+}

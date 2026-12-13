@@ -3,64 +3,38 @@ import { useEffect, useState } from 'react';
 const PROFILE_API = 'http://localhost:3000/api/profile';
 
 function ProfilePage({ token, user, onUserUpdate }) {
-  const [activeTab, setActiveTab] = useState('user');
   const [userForm, setUserForm] = useState({
     name: user?.name || '',
     email: user?.email || '',
   });
-  const [businessForm, setBusinessForm] = useState({
-    businessName: '',
-    email: '',
-    address: '',
-    phone: '',
-  });
   const [status, setStatus] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(false);
 
-  const authHeaders = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
   useEffect(() => {
-    const fetchProfiles = async () => {
+    const fetchProfile = async () => {
       if (!token) return;
       try {
-        const [userRes, bizRes] = await Promise.all([
-          fetch(`${PROFILE_API}/user`, { headers: authHeaders }),
-          fetch(`${PROFILE_API}/business`, { headers: authHeaders }),
-        ]);
-
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          if (userData.user) {
+        const res = await fetch(`${PROFILE_API}/user`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user) {
             setUserForm({
-              name: userData.user.name || '',
-              email: userData.user.email || '',
+              name: data.user.name || '',
+              email: data.user.email || '',
             });
           }
         }
-
-        if (bizRes.ok) {
-          const bizData = await bizRes.json();
-          if (bizData.business) {
-            setBusinessForm({
-              businessName: bizData.business.businessName || '',
-              email: bizData.business.email || '',
-              address: bizData.business.address || '',
-              phone: bizData.business.phone || '',
-            });
-          }
-        }
-      } catch (err) {
-        setStatus({ text: 'Could not load profile data.', type: 'error' });
+      } catch {
+        setStatus({ text: 'Could not load your profile.', type: 'error' });
       }
     };
 
-    fetchProfiles();
+    fetchProfile();
   }, [token]);
 
-  const handleUserSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setStatus({ text: '', type: '' });
@@ -68,14 +42,17 @@ function ProfilePage({ token, user, onUserUpdate }) {
     try {
       const res = await fetch(`${PROFILE_API}/user`, {
         method: 'PUT',
-        headers: authHeaders,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(userForm),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Update failed');
 
       onUserUpdate(data.user);
-      setStatus({ text: data.message, type: 'success' });
+      setStatus({ text: data.message || 'Profile updated.', type: 'success' });
     } catch (err) {
       setStatus({ text: err.message, type: 'error' });
     } finally {
@@ -83,66 +60,29 @@ function ProfilePage({ token, user, onUserUpdate }) {
     }
   };
 
-  const handleBusinessSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setStatus({ text: '', type: '' });
-
-    try {
-      const res = await fetch(`${PROFILE_API}/business`, {
-        method: 'PUT',
-        headers: authHeaders,
-        body: JSON.stringify(businessForm),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Save failed');
-
-      setStatus({ text: data.message, type: 'success' });
-    } catch (err) {
-      setStatus({ text: err.message, type: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const initial = (userForm.name || user?.name || '?').charAt(0).toUpperCase();
 
   return (
     <section className="page narrow">
       <header className="page-head">
         <div>
-          <h1>Profile</h1>
-          <p>Keep your details and your shop&apos;s contact information up to date.</p>
+          <h1>Manage User Profile</h1>
+          <p>View and update your name and email address.</p>
         </div>
       </header>
 
       <div className="panel">
+        <div className="profile-card">
+          <span className="avatar large" aria-hidden="true">{initial}</span>
+          <div>
+            <h2>{user?.name}</h2>
+            <p>{user?.email}</p>
+          </div>
+        </div>
 
-      <div className="auth-tabs">
-        <button
-          type="button"
-          className={activeTab === 'user' ? 'active' : ''}
-          onClick={() => {
-            setActiveTab('user');
-            setStatus({ text: '', type: '' });
-          }}
-        >
-          Your details
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'business' ? 'active' : ''}
-          onClick={() => {
-            setActiveTab('business');
-            setStatus({ text: '', type: '' });
-          }}
-        >
-          Your shop
-        </button>
-      </div>
-
-      {activeTab === 'user' ? (
-        <form className="form" onSubmit={handleUserSubmit}>
+        <form className="form" onSubmit={handleSubmit}>
           <label className="field">
-            <span>Full Name</span>
+            <span>Full name</span>
             <input
               type="text"
               value={userForm.name}
@@ -151,7 +91,7 @@ function ProfilePage({ token, user, onUserUpdate }) {
             />
           </label>
           <label className="field">
-            <span>Email Address</span>
+            <span>Email address</span>
             <input
               type="email"
               value={userForm.email}
@@ -160,67 +100,13 @@ function ProfilePage({ token, user, onUserUpdate }) {
             />
           </label>
           <button type="submit" className="btn-primary wide" disabled={loading}>
-            {loading ? 'Saving...' : 'Save User Profile'}
+            {loading ? 'Saving...' : 'Save changes'}
           </button>
         </form>
-      ) : (
-        <form className="form" onSubmit={handleBusinessSubmit}>
-          <label className="field">
-            <span>Business Name</span>
-            <input
-              type="text"
-              placeholder="e.g., Nile Bakery"
-              value={businessForm.businessName}
-              onChange={(e) =>
-                setBusinessForm({ ...businessForm, businessName: e.target.value })
-              }
-              required
-            />
-          </label>
-          <label className="field">
-            <span>Business Email</span>
-            <input
-              type="email"
-              placeholder="contact@bakery.com"
-              value={businessForm.email}
-              onChange={(e) =>
-                setBusinessForm({ ...businessForm, email: e.target.value })
-              }
-              required
-            />
-          </label>
-          <label className="field">
-            <span>Address</span>
-            <input
-              type="text"
-              placeholder="Street, District, City"
-              value={businessForm.address}
-              onChange={(e) =>
-                setBusinessForm({ ...businessForm, address: e.target.value })
-              }
-              required
-            />
-          </label>
-          <label className="field">
-            <span>Phone (Optional)</span>
-            <input
-              type="text"
-              placeholder="+20 1XX XXX XXXX"
-              value={businessForm.phone}
-              onChange={(e) =>
-                setBusinessForm({ ...businessForm, phone: e.target.value })
-              }
-            />
-          </label>
-          <button type="submit" className="btn-primary wide" disabled={loading}>
-            {loading ? 'Saving...' : 'Save Business Profile'}
-          </button>
-        </form>
-      )}
 
-      {status.text && (
-        <p className={`status-message ${status.type}`}>{status.text}</p>
-      )}
+        {status.text && (
+          <p className={`status-message ${status.type}`}>{status.text}</p>
+        )}
       </div>
     </section>
   );

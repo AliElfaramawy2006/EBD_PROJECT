@@ -21,7 +21,7 @@ const STATUS_LABEL = {
 
 // What the shop can do next at each stage
 const NEXT_ACTION = {
-  pending: { status: 'confirmed', label: 'Confirm order' },
+  pending: { status: 'confirmed', label: 'Confirm request' },
   confirmed: { status: 'ready_for_pickup', label: 'Mark ready' },
   ready_for_pickup: { status: 'collected', label: 'Mark collected' },
 };
@@ -42,7 +42,7 @@ const timeAgo = (date) => {
 
 function ProgressTrack({ status }) {
   if (status === 'cancelled') {
-    return <p className="track-cancelled">This order was cancelled and the stock returned to your listing.</p>;
+    return <p className="track-cancelled">This request was cancelled and the quantity returned to your product.</p>;
   }
   const normalized = status === 'completed' ? 'collected' : status;
   const current = STAGES.findIndex((s) => s.id === normalized);
@@ -77,7 +77,7 @@ function ReservationTicket({ reservation, busy, justChanged, onUpdate }) {
       </header>
 
       <div className="ticket-body">
-        <h3>{reservation.foodListing?.title || 'Food bundle'}</h3>
+        <h3>{reservation.foodListing?.title || 'Product'}</h3>
         <p className="ticket-customer">
           <span className="avatar small" aria-hidden="true">{customer.charAt(0).toUpperCase()}</span>
           <span>
@@ -100,7 +100,7 @@ function ReservationTicket({ reservation, busy, justChanged, onUpdate }) {
             </div>
           )}
           <div>
-            <dt>Reserved</dt>
+            <dt>Requested</dt>
             <dd>{timeAgo(reservation.createdAt)}</dd>
           </div>
         </dl>
@@ -161,7 +161,7 @@ function ReservationManagementPage({ token }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to load reservations.');
+        throw new Error(data.message || 'Failed to load purchase requests.');
       }
 
       setReservations(data.reservations || []);
@@ -180,7 +180,7 @@ function ReservationManagementPage({ token }) {
   const updateStatus = async (id, status) => {
     if (
       status === 'cancelled' &&
-      !window.confirm('Cancel this order? The quantity goes back to your listing.')
+      !window.confirm('Cancel this purchase request? The quantity goes back to your product.')
     ) {
       return;
     }
@@ -201,7 +201,7 @@ function ReservationManagementPage({ token }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to update reservation.');
+        throw new Error(data.message || 'Failed to update the purchase request.');
       }
 
       setReservations((prev) =>
@@ -209,7 +209,7 @@ function ReservationManagementPage({ token }) {
       );
       setChangedId(id);
       setTimeout(() => setChangedId(''), 1200);
-      setNotice(`Order #${orderCode(id)} is now ${STATUS_LABEL[status].toLowerCase()}.`);
+      setNotice(`Request #${orderCode(id)} is now ${STATUS_LABEL[status].toLowerCase()}.`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -269,8 +269,8 @@ function ReservationManagementPage({ token }) {
     <section className="page reservations">
       <header className="page-head">
         <div>
-          <h1>Reservations</h1>
-          <p>Confirm new orders, get them ready, and hand them over at pickup.</p>
+          <h1>Manage Purchase Requests</h1>
+          <p>Confirm new requests from customers, get them ready, and hand them over at pickup.</p>
         </div>
         <button type="button" className="btn-ghost" onClick={loadReservations} disabled={loading}>
           {loading ? 'Refreshing...' : 'Refresh'}
@@ -281,7 +281,7 @@ function ReservationManagementPage({ token }) {
         <div className="summary-main">
           <span className="summary-number">{count('pending')}</span>
           <span className="summary-text">
-            {count('pending') === 1 ? 'new order needs' : 'new orders need'} your confirmation
+            {count('pending') === 1 ? 'new request needs' : 'new requests need'} your confirmation
           </span>
         </div>
         <div className="summary-side">
@@ -295,7 +295,7 @@ function ReservationManagementPage({ token }) {
           </div>
           <div>
             <strong>{revenue} EGP</strong>
-            <span>earned from collected orders</span>
+            <span>earned from collected requests</span>
           </div>
         </div>
       </div>
@@ -319,10 +319,10 @@ function ReservationManagementPage({ token }) {
         <input
           type="search"
           className="search"
-          placeholder="Search by bundle, customer or order #"
+          placeholder="Search by product, customer or request #"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search reservations"
+          aria-label="Search purchase requests"
         />
       </div>
 
@@ -340,10 +340,10 @@ function ReservationManagementPage({ token }) {
         </div>
       ) : reservations.length === 0 ? (
         <div className="empty">
-          <h3>No orders yet</h3>
+          <h3>No purchase requests yet</h3>
           <p>
-            When customers reserve one of your bundles, the order appears here
-            for you to confirm. Post a bundle from My listings to get started.
+            When a customer sends a purchase request for one of your products,
+            it appears here for you to confirm. Add a product in Product Listings to get started.
           </p>
         </div>
       ) : filter === 'active' ? (
@@ -368,8 +368,8 @@ function ReservationManagementPage({ token }) {
         </div>
       ) : listForFilter.length === 0 ? (
         <div className="empty">
-          <h3>No {STATUS_LABEL[filter].toLowerCase()} orders</h3>
-          <p>Orders move here as you update them.</p>
+          <h3>No {STATUS_LABEL[filter].toLowerCase()} requests</h3>
+          <p>Requests move here as you update them.</p>
         </div>
       ) : (
         <div className="ticket-grid">{listForFilter.map(renderTicket)}</div>
