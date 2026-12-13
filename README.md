@@ -275,6 +275,29 @@ Authentication endpoints:
 - `POST /api/auth/register` — Creates a new user account.
 - `POST /api/auth/login` — Authenticates an existing user.
 
+Food listing endpoints (use cases 2 and 3):
+
+- `GET /api/food-listings` — Lists available food bundles. Optional filters: `search`, `category`, `maxPrice`, `location`.
+- `GET /api/food-listings/:id` — Shows the details of one food bundle.
+- `GET /api/food-listings/my` — Lists the logged-in business's food bundles. *(business)*
+- `POST /api/food-listings` — Creates a food bundle. *(business)*
+- `PUT /api/food-listings/:id` — Edits one of the business's food bundles. *(business)*
+- `DELETE /api/food-listings/:id` — Deletes one of the business's food bundles. *(business)*
+
+Reservation endpoints (use cases 3 and 4):
+
+- `POST /api/reservations` — Reserves a food bundle. Body: `{ "foodListingId": "...", "quantity": 1 }`. *(customer)*
+- `GET /api/reservations/my` — Lists the customer's reservations and their pickup status. *(customer)*
+- `GET /api/reservations/incoming` — Lists reservations made on the business's bundles. *(business)*
+- `PATCH /api/reservations/:id/status` — Updates a reservation's status. Body: `{ "status": "CONFIRMED" }`. Flow: `PENDING → CONFIRMED → READY_FOR_PICKUP → COLLECTED`; `PENDING` or `CONFIRMED` can be `CANCELLED`, which returns the quantity to the listing. *(business)*
+
+Profile endpoints (use case 5):
+
+- `GET /api/profile/user`, `PUT /api/profile/user`, `DELETE /api/profile/user` — View, update or delete the logged-in user's account.
+- `GET /api/profile/business`, `PUT /api/profile/business`, `DELETE /api/profile/business` — View, create/update or delete the business profile. *(business)*
+
+All endpoints except registration, login and browsing need the header `Authorization: Bearer <token>`. Endpoints marked *(business)* or *(customer)* only work for that account type, and business endpoints need a business profile first.
+
 ### Front end
 
 Open a **second terminal** from the project root and navigate to the frontend:
