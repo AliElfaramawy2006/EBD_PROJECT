@@ -2,30 +2,34 @@ const mongoose = require('mongoose');
 
 const businessSchema = new mongoose.Schema(
   {
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      unique: true
+    },
     businessName: {
       type: String,
       required: true,
-      trim: true,
+      trim: true
     },
-    email: {
+    category: {
       type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      lowercase: true,
+      enum: ['BAKERY', 'CAFE', 'SUPERMARKET', 'OTHER'],
+      required: true
     },
     address: {
       type: String,
       required: true,
-      trim: true,
+      trim: true
     },
     phone: {
       type: String,
-      required: false,
-      trim: true,
-    },
+      required: true,
+      trim: true
+    }
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Business', businessSchema); 
+module.exports = mongoose.models.Business || mongoose.model('Business', businessSchema);

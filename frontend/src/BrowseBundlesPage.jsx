@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react';
+import { apiRequest, formatDeadline, FOOD_CATEGORIES, CATEGORY_LABELS } from './api';
 
-const RESERVATIONS_API = 'http://localhost:3000/api/reservations';
-
-function BrowseBundlesPage({ token }) {
+function BrowseBundlesPage({ token, user }) {
   const [bundles, setBundles] = useState([]);
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState({ search: '', category: '', maxPrice: '', location: '' });
   const [quantities, setQuantities] = useState({});
   const [loading, setLoading] = useState(true);
   const [reservingId, setReservingId] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [status, setStatus] = useState({ text: '', type: '' });
+  const [confirmation, setConfirmation] = useState(null);
 
-  const fetchBundles = async () => {
+  const canReserve = user?.role !== 'BUSINESS';
+
+  const fetchBundles = async (activeFilters = filters) => {
     setLoading(true);
     try {
-      const res = await fetch(`${RESERVATIONS_API}/bundles`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Could not load products.');
-      setBundles(data.bundles || []);
+      const params = new URLSearchParams();
+      Object.entries(activeFilters).forEach(([key, value]) => {
+        if (String(value).trim()) params.set(key, String(value).trim());
+      });
+      const data = await apiRequest(`/food-listings?${params.toString()}`);
+      setBundles(data.listings || []);
     } catch (err) {
       setStatus({ text: err.message, type: 'error' });
     } finally {
@@ -24,33 +29,30 @@ function BrowseBundlesPage({ token }) {
     }
   };
 
+  // Refetch shortly after the filters stop changing
   useEffect(() => {
-    fetchBundles();
-  }, []);
+    const timer = setTimeout(() => fetchBundles(filters), 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
 
-  const handleReserve = async (bundleId) => {
-    setReservingId(bundleId);
+  const updateFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
+
+  const handleReserve = async (bundle) => {
+    const qty = Number(quantities[bundle._id] || 1);
+    setReservingId(bundle._id);
     setStatus({ text: '', type: '' });
+    setConfirmation(null);
 
     try {
-      const qty = Number(quantities[bundleId] || 1);
-      const res = await fetch(RESERVATIONS_API, {
+      const data = await apiRequest('/reservations', {
+        token,
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          foodListingId: bundleId,
-          quantity: qty,
-        }),
+        body: { foodListingId: bundle._id, quantity: qty },
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Could not send the purchase request.');
-
-      setStatus({ text: 'Purchase request sent. The shop will confirm it soon.', type: 'success' });
-      fetchBundles(); // Refresh remaining quantities
+      setConfirmation(data.reservation);
+      setSelected(null);
+      fetchBundles();
     } catch (err) {
       setStatus({ text: err.message, type: 'error' });
     } finally {
@@ -58,93 +60,182 @@ function BrowseBundlesPage({ token }) {
     }
   };
 
-  const filteredBundles = bundles.filter((b) => {
-    const title = (b.title || b.name || '').toLowerCase();
-    const desc = (b.description || '').toLowerCase();
-    const query = search.toLowerCase();
-    return title.includes(query) || desc.includes(query);
-  });
+  const hasFilters = Object.values(filters).some((v) => String(v).trim());
 
   return (
     <section className="page">
       <header className="page-head">
         <div>
-          <h1>Browse Products</h1>
-          <p>Surplus food products from shops near you. Send a purchase request for the ones you want.</p>
+          <h1>Browse food bundles</h1>
+          <p>Surplus food from shops near you. Reserve it and pick it up before the deadline.</p>
         </div>
       </header>
 
-      <input
-        type="search"
-        className="search wide"
-        placeholder="Search products"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        aria-label="Search products"
-      />
+      <div className="filters">
+        <label className="field">
+          <span>Search</span>
+          <input
+            type="search"
+            placeholder="Bread, koshari, pastries…"
+            value={filters.search}
+            onChange={(e) => updateFilter('search', e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>Category</span>
+          <select value={filters.category} onChange={(e) => updateFilter('category', e.target.value)}>
+            <option value="">All categories</option>
+            {FOOD_CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Max price (EGP)</span>
+          <input
+            type="number"
+            min="0"
+            placeholder="Any"
+            value={filters.maxPrice}
+            onChange={(e) => updateFilter('maxPrice', e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>Area</span>
+          <input
+            type="text"
+            placeholder="e.g. Zamalek"
+            value={filters.location}
+            onChange={(e) => updateFilter('location', e.target.value)}
+          />
+        </label>
+        {hasFilters && (
+          <button
+            type="button"
+            className="btn-ghost clear-filters"
+            onClick={() => setFilters({ search: '', category: '', maxPrice: '', location: '' })}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
 
-      {status.text && (
-        <p className={`status-message ${status.type}`}>{status.text}</p>
+      {confirmation && (
+        <div className="confirmation" role="status">
+          <div>
+            <h3>Reservation confirmed: #{confirmation._id.slice(-5).toUpperCase()}</h3>
+            <p>
+              {confirmation.quantity} × {confirmation.foodListing?.title} for{' '}
+              <strong>{confirmation.totalPrice} EGP</strong>. Pick it up at{' '}
+              {confirmation.foodListing?.pickupAddress} before{' '}
+              {formatDeadline(confirmation.foodListing?.pickupDeadline)}. The shop will
+              confirm it soon. Follow it in My reservations.
+            </p>
+          </div>
+          <button type="button" className="btn-ghost small" onClick={() => setConfirmation(null)}>
+            Close
+          </button>
+        </div>
       )}
 
-      {loading ? (
+      {status.text && <p className={`status-message ${status.type}`}>{status.text}</p>}
+
+      {loading && bundles.length === 0 ? (
         <div className="bundle-grid">
           {[0, 1, 2].map((i) => <div className="skeleton tall" key={i} />)}
         </div>
-      ) : filteredBundles.length === 0 ? (
+      ) : bundles.length === 0 ? (
         <div className="empty">
-          <h3>{search ? 'No products match your search' : 'No products right now'}</h3>
-          <p>{search ? 'Try another word, like bread or cake.' : 'Shops usually post near closing time. Check back this evening.'}</p>
+          <h3>{hasFilters ? 'No bundles match these filters' : 'No bundles right now'}</h3>
+          <p>
+            {hasFilters
+              ? 'Try a higher price or a different area.'
+              : 'Shops usually post near closing time. Check back this evening.'}
+          </p>
         </div>
       ) : (
         <div className="bundle-grid">
-          {filteredBundles.map((bundle) => {
-            const price = bundle.price ?? bundle.discountedPrice ?? 0;
-            const original = bundle.originalPrice;
-            const off = original && original > price ? Math.round((1 - price / original) * 100) : null;
+          {bundles.map((bundle) => {
+            const off =
+              bundle.originalPrice > bundle.discountedPrice
+                ? Math.round((1 - bundle.discountedPrice / bundle.originalPrice) * 100)
+                : null;
+            const isOpen = selected === bundle._id;
+
             return (
-              <article key={bundle._id} className="bundle-card">
+              <article key={bundle._id} className={`bundle-card${isOpen ? ' open' : ''}`}>
                 {off && <span className="discount">−{off}%</span>}
-                <h3>{bundle.title || bundle.name || 'Product'}</h3>
+                <span className="bundle-category">{bundle.category}</span>
+                <h3>{bundle.title}</h3>
                 {bundle.business?.businessName && (
                   <p className="bundle-shop">
                     {bundle.business.businessName}
-                    {bundle.business.address ? `, ${bundle.business.address}` : ''}
+                    {bundle.business.category ? ` · ${CATEGORY_LABELS[bundle.business.category]}` : ''}
                   </p>
                 )}
-                {bundle.description && <p className="bundle-desc">{bundle.description}</p>}
 
                 <div className="bundle-price">
-                  <strong>{price} EGP</strong>
-                  {off && <s>{original} EGP</s>}
+                  <strong>{bundle.discountedPrice} EGP</strong>
+                  {off && <s>{bundle.originalPrice} EGP</s>}
                 </div>
-                <p className="bundle-left">
-                  {bundle.quantity} left
-                  {bundle.expiryDate && ` · pick up by ${new Date(bundle.expiryDate).toLocaleDateString()}`}
-                </p>
 
-                <div className="bundle-reserve">
-                  <label className="qty">
-                    <span className="sr-only">Quantity</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max={bundle.quantity}
-                      value={quantities[bundle._id] || 1}
-                      onChange={(e) =>
-                        setQuantities({ ...quantities, [bundle._id]: e.target.value })
-                      }
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    disabled={reservingId === bundle._id}
-                    onClick={() => handleReserve(bundle._id)}
-                  >
-                    {reservingId === bundle._id ? 'Sending...' : 'Send purchase request'}
-                  </button>
-                </div>
+                <dl className="bundle-facts">
+                  <div>
+                    <dt>Pickup at</dt>
+                    <dd>{bundle.pickupAddress}</dd>
+                  </div>
+                  <div>
+                    <dt>Pick up before</dt>
+                    <dd>{formatDeadline(bundle.pickupDeadline)}</dd>
+                  </div>
+                  <div>
+                    <dt>Available</dt>
+                    <dd>{bundle.quantityAvailable} left</dd>
+                  </div>
+                </dl>
+
+                {isOpen && (
+                  <div className="bundle-details">
+                    <p>{bundle.description}</p>
+                    {bundle.business?.phone && (
+                      <p className="muted">Shop phone: {bundle.business.phone}</p>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setSelected(isOpen ? null : bundle._id)}
+                  aria-expanded={isOpen}
+                >
+                  {isOpen ? 'Hide details' : 'View details'}
+                </button>
+
+                {canReserve && (
+                  <div className="bundle-reserve">
+                    <label className="qty">
+                      <span className="sr-only">Quantity</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max={bundle.quantityAvailable}
+                        value={quantities[bundle._id] || 1}
+                        onChange={(e) =>
+                          setQuantities({ ...quantities, [bundle._id]: e.target.value })
+                        }
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      disabled={reservingId === bundle._id}
+                      onClick={() => handleReserve(bundle)}
+                    >
+                      {reservingId === bundle._id ? 'Reserving...' : 'Reserve bundle'}
+                    </button>
+                  </div>
+                )}
               </article>
             );
           })}

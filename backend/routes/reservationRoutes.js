@@ -1,22 +1,26 @@
-
 const express = require('express');
 const router = express.Router();
-const authMiddleware = require('../middleware/authMiddleware');
 
+const authMiddleware = require('../middleware/authMiddleware');
+const { requireRole, requireBusinessProfile } = require('../middleware/roleMiddleware');
+const { getAvailableListings } = require('../controllers/foodListingController');
 const {
-  getAvailableBundles,
   createReservation,
   getMyReservations,
   getIncomingReservations,
-  updateReservationStatus,
+  updateReservationStatus
 } = require('../controllers/reservationController');
 
-router.get('/bundles', getAvailableBundles);
-router.post('/', authMiddleware, createReservation);
-router.get('/my', authMiddleware, getMyReservations);
+const businessOnly = [authMiddleware, requireRole('BUSINESS'), requireBusinessProfile];
+const customerOnly = [authMiddleware, requireRole('CUSTOMER')];
 
-// Use Case 4: Manage Reservations and Pickup Status
-router.get('/incoming', authMiddleware, getIncomingReservations);
-router.patch('/:id/status', authMiddleware, updateReservationStatus);
+// Use case 3: browse bundles (same as GET /api/food-listings) and reserve one
+router.get('/bundles', getAvailableListings);
+router.post('/', customerOnly, createReservation);
+router.get('/my', customerOnly, getMyReservations);
+
+// Use case 4: manage reservations and pickup status
+router.get('/incoming', businessOnly, getIncomingReservations);
+router.patch('/:id/status', businessOnly, updateReservationStatus);
 
 module.exports = router;

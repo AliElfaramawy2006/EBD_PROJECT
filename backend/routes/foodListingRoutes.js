@@ -2,27 +2,28 @@ const express = require('express');
 const router = express.Router();
 
 const authMiddleware = require('../middleware/authMiddleware');
+const { requireRole, requireBusinessProfile } = require('../middleware/roleMiddleware');
 
 const {
+  getAvailableListings,
+  getListingById,
   createListing,
   getMyListings,
   updateListing,
   deleteListing
 } = require('../controllers/foodListingController');
 
-router.use(authMiddleware);
+const businessOnly = [authMiddleware, requireRole('BUSINESS'), requireBusinessProfile];
 
-router.post('/', createListing);
-router.get('/my', getMyListings);
-router.put('/:id', updateListing);
-router.delete('/:id', deleteListing);
+// Use case 3: anyone can browse bundles and see details
+router.get('/', getAvailableListings);
 
-console.log('Registered food listing routes:', router.stack
-  .filter(route => route.route)
-  .map(route => ({
-    path: route.route.path,
-    methods: Object.keys(route.route.methods)
-  }))
-);
+// Use case 2: businesses manage their own bundles
+router.get('/my', businessOnly, getMyListings);
+router.post('/', businessOnly, createListing);
+router.put('/:id', businessOnly, updateListing);
+router.delete('/:id', businessOnly, deleteListing);
+
+router.get('/:id', getListingById);
 
 module.exports = router;

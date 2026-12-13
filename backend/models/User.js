@@ -7,7 +7,6 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-
     email: {
       type: String,
       required: true,
@@ -15,16 +14,19 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true
     },
-
+    // Stored as a bcrypt hash, never returned by default
     password: {
       type: String,
       required: true,
       select: false
+    },
+    role: {
+      type: String,
+      enum: ['CUSTOMER', 'BUSINESS'],
+      default: 'CUSTOMER'
     }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.models.User || mongoose.model('User', userSchema);
