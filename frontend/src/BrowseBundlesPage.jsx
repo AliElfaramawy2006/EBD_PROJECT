@@ -9,6 +9,20 @@ const CATEGORY_PHOTOS = {
   desserts: { src: '/images/desserts.jpg' },
 };
 
+// Words in the bundle name pick a better photo than the category alone
+const TITLE_PHOTOS = [
+  { words: ['croissant', 'pastry', 'pastries'], photo: { src: '/images/hero.jpg', size: '360%', pos: '100% 60%' } },
+  { words: ['cake', 'basbousa', 'dessert'], photo: { src: '/images/desserts.jpg' } },
+  { words: ['bread', 'loaf', 'baladi', 'fino'], photo: { src: '/images/bakery.jpg' } },
+  { words: ['koshari'], photo: { src: '/images/meals.jpg' } },
+];
+
+const photoFor = (bundle) => {
+  const title = (bundle.title || '').toLowerCase();
+  const match = TITLE_PHOTOS.find((rule) => rule.words.some((word) => title.includes(word)));
+  return match ? match.photo : CATEGORY_PHOTOS[bundle.category?.toLowerCase()];
+};
+
 function BrowseBundlesPage({ token, user, isGuest = false, onLoginRequired }) {
   const [bundles, setBundles] = useState([]);
   const [filters, setFilters] = useState({ search: '', category: '', maxPrice: '', location: '' });
@@ -176,15 +190,15 @@ function BrowseBundlesPage({ token, user, isGuest = false, onLoginRequired }) {
 
             return (
               <article key={bundle._id} className={`bundle-card${isOpen ? ' open' : ''}`}>
-                {CATEGORY_PHOTOS[bundle.category?.toLowerCase()] ? (
+                {photoFor(bundle) ? (
                   <div
                     className="bundle-photo"
                     role="img"
-                    aria-label={bundle.category}
+                    aria-label={bundle.title}
                     style={{
-                      backgroundImage: `url(${CATEGORY_PHOTOS[bundle.category.toLowerCase()].src})`,
-                      backgroundSize: CATEGORY_PHOTOS[bundle.category.toLowerCase()].size || 'cover',
-                      backgroundPosition: CATEGORY_PHOTOS[bundle.category.toLowerCase()].pos || 'center',
+                      backgroundImage: `url(${photoFor(bundle).src})`,
+                      backgroundSize: photoFor(bundle).size || 'cover',
+                      backgroundPosition: photoFor(bundle).pos || 'center',
                     }}
                   />
                 ) : (
