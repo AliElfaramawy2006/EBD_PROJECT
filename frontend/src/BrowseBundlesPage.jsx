@@ -6,7 +6,7 @@ import { apiRequest, formatDeadline, FOOD_CATEGORIES, CATEGORY_LABELS } from './
 const CATEGORY_PHOTOS = {
   bakery: { src: '/images/bakery.jpg' },
   meals: { src: '/images/meals.jpg' },
-  desserts: { src: '/images/hero.jpg', size: '360%', pos: '100% 60%' },
+  desserts: { src: '/images/desserts.jpg' },
 };
 
 function BrowseBundlesPage({ token, user, isGuest = false, onLoginRequired }) {
