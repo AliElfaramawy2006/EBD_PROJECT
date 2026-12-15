@@ -9,7 +9,7 @@ const CATEGORY_PHOTOS = {
   desserts: { src: '/images/hero.jpg', size: '360%', pos: '100% 60%' },
 };
 
-function BrowseBundlesPage({ token, user }) {
+function BrowseBundlesPage({ token, user, isGuest = false, onLoginRequired }) {
   const [bundles, setBundles] = useState([]);
   const [filters, setFilters] = useState({ search: '', category: '', maxPrice: '', location: '' });
   const [quantities, setQuantities] = useState({});
@@ -75,7 +75,11 @@ function BrowseBundlesPage({ token, user }) {
       <header className="page-head">
         <div>
           <h1>Browse food bundles</h1>
-          <p>Surplus food from shops near you. Reserve it and pick it up before the deadline.</p>
+          <p>
+            {isGuest
+              ? 'You are browsing as a guest. Log in or register for free to reserve a bundle.'
+              : 'Surplus food from shops near you. Reserve it and pick it up before the deadline.'}
+          </p>
         </div>
       </header>
 
@@ -236,7 +240,13 @@ function BrowseBundlesPage({ token, user }) {
                   {isOpen ? 'Hide details' : 'View details'}
                 </button>
 
-                {canReserve && (
+                {isGuest && (
+                  <button type="button" className="btn-primary wide" onClick={onLoginRequired}>
+                    Log in to reserve
+                  </button>
+                )}
+
+                {canReserve && !isGuest && (
                   <div className="bundle-reserve">
                     <label className="qty">
                       <span className="sr-only">Quantity</span>

@@ -1644,9 +1644,6 @@ button:disabled {
 
 /* ---------- Footer & contact ---------- */
 
-.topbar-contact {
-  margin-left: auto;
-}
 
 .site-footer {
   margin-top: 40px;
@@ -1864,4 +1861,44 @@ button:disabled {
       linear-gradient(180deg, rgba(10, 42, 31, 0.55) 0%, rgba(10, 42, 31, 0.92) 45%, rgba(10, 42, 31, 0.96) 100%),
       url('/images/hero.jpg') center top / cover;
   }
+}
+
+/* ---------- Guest mode ---------- */
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 30px;
+}
+.hero-actions span {
+  color: #c4dccd;
+  font-size: 14px;
+}
+.guest-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.guest-divider::before,
+.guest-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.topbar-user .btn-primary.small {
+  min-height: 34px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.topbar > .topbar-user:last-child {
+  margin-left: auto;
+}
+.app-nav + .topbar-user {
+  margin-left: 0;
 }

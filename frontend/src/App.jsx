@@ -145,6 +145,7 @@ function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
   const [restoring, setRestoring] = useState(Boolean(localStorage.getItem('token')));
   const [currentPage, setCurrentPage] = useState('home');
+  const [guest, setGuest] = useState(false);
   const [showContact, setShowContact] = useState(false);
 
   // Keep the user logged in after a page refresh
@@ -222,12 +223,29 @@ function App() {
       setFormData({ name: '', email: '', password: '', role: 'CUSTOMER' });
       setErrors({});
       setCurrentPage('home');
+      setGuest(false);
     } catch (error) {
       setMessage(error.message);
       setMessageType('error');
     } finally {
       setLoading(false);
     }
+  };
+
+  // Guests can browse bundles without an account, then log in to reserve
+  const startGuest = () => {
+    setGuest(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const leaveGuest = (newMode = 'login', text = '') => {
+    setGuest(false);
+    handleModeSwitch(newMode);
+    if (text) {
+      setMessage(text);
+      setMessageType('success');
+    }
+    window.scrollTo({ top: 0 });
   };
 
   const handleLogout = (text = 'You have logged out successfully.') => {
@@ -371,10 +389,31 @@ function App() {
           </nav>
         )}
 
+        {!user && guest && (
+          <nav className="app-nav" aria-label="Main">
+            <button type="button" className="active" aria-current="page">
+              Browse bundles
+            </button>
+          </nav>
+        )}
+
         {!user && (
-          <button type="button" className="btn-ghost small topbar-contact" onClick={() => setShowContact(true)}>
-            Contact us
-          </button>
+          <div className="topbar-user">
+            {guest && <span className="role-pill">Guest</span>}
+            <button type="button" className="btn-ghost small" onClick={() => setShowContact(true)}>
+              Contact us
+            </button>
+            {guest && (
+              <>
+                <button type="button" className="btn-ghost small" onClick={() => leaveGuest('login')}>
+                  Log in
+                </button>
+                <button type="button" className="btn-primary small" onClick={() => leaveGuest('register')}>
+                  Register
+                </button>
+              </>
+            )}
+          </div>
         )}
 
         {user && (
@@ -393,6 +432,20 @@ function App() {
       {user ? (
         <>
           <main className="workspace">{renderPage()}</main>
+          <SiteFooter onContact={() => setShowContact(true)} />
+        </>
+      ) : guest ? (
+        <>
+          <main className="workspace">
+            <BrowseBundlesPage
+              token=""
+              user={null}
+              isGuest
+              onLoginRequired={() =>
+                leaveGuest('login', 'Log in or create a free account to reserve this bundle.')
+              }
+            />
+          </main>
           <SiteFooter onContact={() => setShowContact(true)} />
         </>
       ) : (
@@ -415,6 +468,12 @@ function App() {
                 <li><strong>Pickup</strong> before closing time</li>
                 <li><strong>Local</strong> bakeries, cafes and markets</li>
               </ul>
+              <div className="hero-actions">
+                <button type="button" className="btn-saffron" onClick={startGuest}>
+                  Browse as guest
+                </button>
+                <span>No account needed to look around.</span>
+              </div>
             </div>
 
             <div className="auth-panel" id="auth">
@@ -530,6 +589,11 @@ function App() {
               {message && (
                 <p className={`status-message ${messageType}`}>{message}</p>
               )}
+
+              <div className="guest-divider"><span>or</span></div>
+              <button type="button" className="btn-ghost wide" onClick={startGuest}>
+                Continue as guest
+              </button>
             </div>
           </section>
 
