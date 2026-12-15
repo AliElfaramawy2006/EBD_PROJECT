@@ -7,6 +7,113 @@ import FoodListingManagementPage from './FoodListingManagementPage';
 import MyReservationsPage from './MyReservationsPage';
 import { apiRequest } from './api';
 
+// Nema logo: a fresh loaf with a leaf (good food, saved)
+function NemaLogo({ size = 40 }) {
+  return (
+    <svg className="brand-logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="18" fill="#1a5c44" />
+      <g transform="translate(0 5)">
+        <path d="M10 39c0-12 9.8-20 22-20s22 8 22 20c0 4.4-3.1 7-7.4 7H17.4C13.1 46 10 43.4 10 39z" fill="#f2b33d" />
+        <path d="M21 26.5l3.4 7M30 23.5l3 8M39.5 25l2.6 7.4" stroke="#b97a10" strokeWidth="3" strokeLinecap="round" />
+        <path d="M43.5 19.5c.4-6.3 4.6-10.3 11-10.8-.4 6.3-4.6 10.4-11 10.8z" fill="#8fd6a8" />
+      </g>
+    </svg>
+  );
+}
+
+// Contact details shown in the footer and the Contact us window.
+// Paste the real social media links here when the accounts exist.
+const CONTACT = {
+  hotline: '15540',
+  email: 'support@nema.com',
+  social: [
+    { name: 'Facebook', url: '' },
+    { name: 'Instagram', url: '' },
+    { name: 'TikTok', url: '' },
+  ],
+};
+
+const SOCIAL_ICONS = {
+  Facebook: 'M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z',
+  Instagram: 'M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3c-2.4 0-2.7 0-3.7.1-3.4.2-5 1.8-5.2 5.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.4 1.8 5 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.4-.2 5-1.8 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.4-1.8-5-5.2-5.2C14.7 3 14.4 3 12 3zm0 1.6c2.4 0 2.6 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6c.1-2.4 1.3-3.6 3.7-3.7 1-.1 1.2-.1 3.6-.1z',
+  TikTok: 'M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z',
+};
+
+function SocialLinks() {
+  return (
+    <div className="social">
+      {CONTACT.social.map((s) =>
+        s.url ? (
+          <a key={s.name} href={s.url} target="_blank" rel="noreferrer" aria-label={s.name}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SOCIAL_ICONS[s.name]} /></svg>
+          </a>
+        ) : (
+          <span key={s.name} className="soon" title={`${s.name}: coming soon`} aria-label={`${s.name}: coming soon`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SOCIAL_ICONS[s.name]} /></svg>
+          </span>
+        )
+      )}
+    </div>
+  );
+}
+
+function SiteFooter({ onContact }) {
+  return (
+    <footer className="site-footer">
+      <div className="footer-inner">
+        <div className="footer-brand">
+          <NemaLogo />
+          <div>
+            <strong>Nema</strong>
+            <p>Good food deserves a second chance.</p>
+          </div>
+        </div>
+        <div className="footer-col">
+          <h4>Contact</h4>
+          <p>Hotline: <a href={`tel:${CONTACT.hotline}`}>{CONTACT.hotline}</a></p>
+          <p>Email: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+          <button type="button" className="btn-saffron small" onClick={onContact}>Contact us</button>
+        </div>
+        <div className="footer-col">
+          <h4>Follow us</h4>
+          <SocialLinks />
+          <p className="footer-note">Our social pages are coming soon.</p>
+        </div>
+      </div>
+      <p className="footer-bottom">© 2026 Nema · Electronic Business Development (BINF 503)</p>
+    </footer>
+  );
+}
+
+function ContactDialog({ onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="contact-title">Contact us</h2>
+        <p>Questions about a reservation, or want to list your shop on Nema? We&apos;re happy to help.</p>
+        <div className="contact-options">
+          <a className="contact-option" href={`tel:${CONTACT.hotline}`}>
+            <span>Call our hotline</span>
+            <strong>{CONTACT.hotline}</strong>
+          </a>
+          <a className="contact-option" href={`mailto:${CONTACT.email}?subject=Nema%20question`}>
+            <span>Email us</span>
+            <strong>{CONTACT.email}</strong>
+          </a>
+        </div>
+        <p className="muted">Every day, 9 AM to 11 PM.</p>
+        <button type="button" className="btn-ghost" onClick={onClose} autoFocus>Close</button>
+      </div>
+    </div>
+  );
+}
+
 const CUSTOMER_NAV = [
   { id: 'home', label: 'Home' },
   { id: 'browse', label: 'Browse bundles' },
@@ -38,6 +145,7 @@ function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
   const [restoring, setRestoring] = useState(Boolean(localStorage.getItem('token')));
   const [currentPage, setCurrentPage] = useState('home');
+  const [showContact, setShowContact] = useState(false);
 
   // Keep the user logged in after a page refresh
   useEffect(() => {
@@ -243,7 +351,7 @@ function App() {
           className="brand"
           onClick={() => user && setCurrentPage('home')}
         >
-          <span className="brand-mark" aria-hidden="true">ن</span>
+          <NemaLogo />
           <span className="brand-name">Nema</span>
         </button>
 
@@ -263,6 +371,12 @@ function App() {
           </nav>
         )}
 
+        {!user && (
+          <button type="button" className="btn-ghost small topbar-contact" onClick={() => setShowContact(true)}>
+            Contact us
+          </button>
+        )}
+
         {user && (
           <div className="topbar-user">
             <span className="role-pill">{isBusiness ? 'Business' : 'Customer'}</span>
@@ -277,11 +391,15 @@ function App() {
       </header>
 
       {user ? (
-        <main className="workspace">{renderPage()}</main>
+        <>
+          <main className="workspace">{renderPage()}</main>
+          <SiteFooter onContact={() => setShowContact(true)} />
+        </>
       ) : (
         <main className="landing">
           <section className="hero">
             <div className="hero-copy">
+              <p className="hero-badge"><span>New</span> Surplus food rescue in Cairo</p>
               <h1>
                 Tonight&apos;s leftovers,
                 <br />
@@ -415,6 +533,17 @@ function App() {
             </div>
           </section>
 
+          <section className="photo-band">
+            <img src="/images/bakery.jpg" alt="Fresh baladi bread, rolls and a seeded loaf" />
+            <div className="photo-caption">
+              <h2>Still fresh. Half the price.</h2>
+              <p>
+                Every evening, good bread and meals are left on the shelf. With
+                Nema they go to someone nearby, not to the bin.
+              </p>
+            </div>
+          </section>
+
           <section className="how-it-works">
             <h2>How Nema works</h2>
             <ol className="steps">
@@ -454,9 +583,11 @@ function App() {
             </button>
           </section>
 
-          <footer className="site-footer">Good food deserves a second chance.</footer>
+          <SiteFooter onContact={() => setShowContact(true)} />
         </main>
       )}
+
+      {showContact && <ContactDialog onClose={() => setShowContact(false)} />}
     </div>
   );
 }

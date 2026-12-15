@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { apiRequest, formatDeadline, FOOD_CATEGORIES, CATEGORY_LABELS } from './api';
 
+// One photo per food category (files in frontend/public/images)
+// size/pos zoom into part of a photo (desserts = the croissant basket in hero.jpg)
+const CATEGORY_PHOTOS = {
+  bakery: { src: '/images/bakery.jpg' },
+  meals: { src: '/images/meals.jpg' },
+  desserts: { src: '/images/hero.jpg', size: '360%', pos: '100% 60%' },
+};
+
 function BrowseBundlesPage({ token, user }) {
   const [bundles, setBundles] = useState([]);
   const [filters, setFilters] = useState({ search: '', category: '', maxPrice: '', location: '' });
@@ -164,6 +172,22 @@ function BrowseBundlesPage({ token, user }) {
 
             return (
               <article key={bundle._id} className={`bundle-card${isOpen ? ' open' : ''}`}>
+                {CATEGORY_PHOTOS[bundle.category?.toLowerCase()] ? (
+                  <div
+                    className="bundle-photo"
+                    role="img"
+                    aria-label={bundle.category}
+                    style={{
+                      backgroundImage: `url(${CATEGORY_PHOTOS[bundle.category.toLowerCase()].src})`,
+                      backgroundSize: CATEGORY_PHOTOS[bundle.category.toLowerCase()].size || 'cover',
+                      backgroundPosition: CATEGORY_PHOTOS[bundle.category.toLowerCase()].pos || 'center',
+                    }}
+                  />
+                ) : (
+                  <div className="bundle-photo bundle-photo-empty" aria-hidden="true">
+                    <span>{bundle.category}</span>
+                  </div>
+                )}
                 {off && <span className="discount">−{off}%</span>}
                 <span className="bundle-category">{bundle.category}</span>
                 <h3>{bundle.title}</h3>
